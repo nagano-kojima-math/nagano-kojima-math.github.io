@@ -1,0 +1,878 @@
+<!doctype html>
+<html lang="ja"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<script>
+window.MathJax = {
+  startup: {typeset: false},
+  tex: {inlineMath: [['\\(', '\\)']], displayMath: [['\\[', '\\]']]}
+};
+</script>
+<script defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js" id="mathjax"></script>
+<title>数学Ⅱ / 図形と方程式</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  margin: 0;
+  padding: 16px;
+  line-height: 1.8;
+  background: #fafafa;
+  font-size: 17px;
+}
+h1 { font-size: 1.6rem; margin-bottom: 8px; }
+a { color: #007aff; }
+h2 { margin-top: 24px; font-size: 1.3rem; }
+button { font: inherit; padding: .2em .55em; }
+details { margin: 8px 0; padding: 8px 12px; background: #fff; border-radius: 8px; }
+summary { color: #007aff; cursor: pointer; }
+summary:hover { background: #f2f2f2; }
+:focus-visible { outline: 2px solid #007aff; outline-offset: 3px; }
+label { display: block; }
+.actions { margin-block: 1em; display: flex; flex-wrap: wrap; gap: .4em; }
+fieldset { margin: 1em 0; min-inline-size: 0; }
+.diagram { margin: 1em 0; max-width: 32rem; }
+.diagram svg { display: block; width: 100%; height: auto; }
+.equation { overflow-x: auto; }
+</style>
+<main><h1>数学Ⅱ / 図形と方程式</h1><div id="view"></div></main>
+<script>
+
+const pick = values => values[Math.floor(Math.random() * values.length)];
+const n = () => pick([2,3,4,5,6,7,8]);
+const shift = (v,k) => k ? '(' + v + ' − ' + k + ')²' : v + '²';
+const sum = (s,k) => s + (k < 0 ? ' − ' + -k : ' + ' + k);
+const axisGlyphs = {"x": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4KPCEtLSBUaGlzIGZpbGUgd2FzIGdlbmVyYXRlZCBieSBkdmlzdmdtIDMuMi4yIC0tPgo8c3ZnIHZlcnNpb249JzEuMScgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUuNjkzOTMycHQnIGhlaWdodD0nNC4yODk0NjhwdCcgdmlld0JveD0nLTcyLjAwMDAwNCAtNzIuMDAwMDE2IDUuNjkzOTMyIDQuMjg5NDY4Jz4KPGRlZnM+CjxwYXRoIGlkPSdnMC0xMjAnIGQ9J00zLjMyNzUyMi0zLjAwODcxN0MzLjM4NzI5OC0zLjI2Nzc0NiAzLjYxNjQzOC00LjE4NDMwOSA0LjMxMzgyMy00LjE4NDMwOUM0LjM2MzYzNi00LjE4NDMwOSA0LjYwMjc0LTQuMTg0MzA5IDQuODExOTU1LTQuMDU0Nzk1QzQuNTMzMDAxLTQuMDA0OTgxIDQuMzMzNzQ4LTMuNzU1OTE1IDQuMzMzNzQ4LTMuNTE2ODEyQzQuMzMzNzQ4LTMuMzU3NDEgNC40NDMzMzctMy4xNjgxMiA0LjcxMjMyOS0zLjE2ODEyQzQuOTMxNTA3LTMuMTY4MTIgNS4yNTAzMTEtMy4zNDc0NDcgNS4yNTAzMTEtMy43NDU5NTNDNS4yNTAzMTEtNC4yNjQwMSA0LjY2MjUxNi00LjQwMzQ4NyA0LjMyMzc4Ni00LjQwMzQ4N0MzLjc0NTk1My00LjQwMzQ4NyAzLjM5NzI2LTMuODc1NDY3IDMuMjc3NzA5LTMuNjQ2MzI2QzMuMDI4NjQzLTQuMzAzODYxIDIuNDkwNjYtNC40MDM0ODcgMi4yMDE3NDMtNC40MDM0ODdDMS4xNjU2MjktNC40MDM0ODcgLjU5Nzc1OC0zLjExODMwNiAuNTk3NzU4LTIuODY5MjRDLjU5Nzc1OC0yLjc2OTYxNCAuNjk3Mzg1LTIuNzY5NjE0IC43MTczMS0yLjc2OTYxNEMuNzk3MDExLTIuNzY5NjE0IC44MjY4OTktMi43ODk1MzkgLjg0NjgyNC0yLjg3OTIwM0MxLjE4NTU1NC0zLjkzNTI0MyAxLjg0MzA4OC00LjE4NDMwOSAyLjE4MTgxOC00LjE4NDMwOUMyLjM3MTEwOC00LjE4NDMwOSAyLjcxOTgwMS00LjA5NDY0NSAyLjcxOTgwMS0zLjUxNjgxMkMyLjcxOTgwMS0zLjIwNzk3IDIuNTUwNDM2LTIuNTQwNDczIDIuMTgxODE4LTEuMTQ1NzA0QzIuMDIyNDE2LS41MjgwMiAxLjY3MzcyNC0uMTA5NTg5IDEuMjM1MzY3LS4xMDk1ODlDMS4xNzU1OTItLjEwOTU4OSAuOTQ2NDUxLS4xMDk1ODkgLjczNzIzNS0uMjM5MTAzQy45ODYzMDEtLjI4ODkxNyAxLjIwNTQ3OS0uNDk4MTMyIDEuMjA1NDc5LS43NzcwODZDMS4yMDU0NzktMS4wNDYwNzcgLjk4NjMwMS0xLjEyNTc3OCAuODM2ODYyLTEuMTI1Nzc4Qy41Mzc5ODMtMS4xMjU3NzggLjI4ODkxNy0uODY2NzUgLjI4ODkxNy0uNTQ3OTQ1Qy4yODg5MTctLjA4OTY2NCAuNzg3MDQ5IC4xMDk1ODkgMS4yMjU0MDUgLjEwOTU4OUMxLjg4MjkzOSAuMTA5NTg5IDIuMjQxNTk0LS41ODc3OTYgMi4yNzE0ODItLjY0NzU3MkMyLjM5MTAzNC0uMjc4OTU0IDIuNzQ5Njg5IC4xMDk1ODkgMy4zNDc0NDcgLjEwOTU4OUM0LjM3MzU5OSAuMTA5NTg5IDQuOTQxNDY5LTEuMTc1NTkyIDQuOTQxNDY5LTEuNDI0NjU4QzQuOTQxNDY5LTEuNTI0Mjg0IDQuODUxODA2LTEuNTI0Mjg0IDQuODIxOTE4LTEuNTI0Mjg0QzQuNzMyMjU0LTEuNTI0Mjg0IDQuNzEyMzI5LTEuNDg0NDMzIDQuNjkyNDAzLTEuNDE0Njk1QzQuMzYzNjM2LS4zNDg2OTIgMy42ODYxNzctLjEwOTU4OSAzLjM2NzM3Mi0uMTA5NTg5QzIuOTc4ODI5LS4xMDk1ODkgMi44MTk0MjctLjQyODM5NCAyLjgxOTQyNy0uNzY3MTIzQzIuODE5NDI3LS45ODYzMDEgMi44NzkyMDMtMS4yMDU0NzkgMi45ODg3OTItMS42NDM4MzZMMy4zMjc1MjItMy4wMDg3MTdaJy8+CjwvZGVmcz4KPGcgaWQ9J3BhZ2UxJz4KPHVzZSB4PSctNzIuMDAwMDA0JyB5PSctNjcuNzEwNTQ4JyB4bGluazpocmVmPScjZzAtMTIwJy8+CjwvZz4KPC9zdmc+", "y": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4KPCEtLSBUaGlzIGZpbGUgd2FzIGdlbmVyYXRlZCBieSBkdmlzdmdtIDMuMi4yIC0tPgo8c3ZnIHZlcnNpb249JzEuMScgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUuMjQxOTU1cHQnIGhlaWdodD0nNi4yMjY2NXB0JyB2aWV3Qm94PSctNzIuMDAwMDA0IC03Mi4wMDAwMTYgNS4yNDE5NTUgNi4yMjY2NSc+CjxkZWZzPgo8cGF0aCBpZD0nZzAtMTIxJyBkPSdNNC44NDE4NDMtMy43OTU3NjZDNC44ODE2OTQtMy45MzUyNDMgNC44ODE2OTQtMy45NTUxNjggNC44ODE2OTQtNC4wMjQ5MDdDNC44ODE2OTQtNC4yMDQyMzQgNC43NDIyMTctNC4yOTM4OTggNC41OTI3NzctNC4yOTM4OThDNC40OTMxNTEtNC4yOTM4OTggNC4zMzM3NDgtNC4yMzQxMjIgNC4yNDQwODUtNC4wODQ2ODJDNC4yMjQxNTktNC4wMzQ4NjkgNC4xNDQ0NTgtMy43MjYwMjcgNC4xMDQ2MDgtMy41NDY3QzQuMDM0ODY5LTMuMjg3NjcxIDMuOTY1MTMxLTMuMDE4NjggMy45MDUzNTUtMi43NDk2ODlMMy40NTcwMzYtLjk1NjQxM0MzLjQxNzE4Ni0uODA2OTc0IDIuOTg4NzkyLS4xMDk1ODkgMi4zMzEyNTgtLjEwOTU4OUMxLjgyMzE2My0uMTA5NTg5IDEuNzEzNTc0LS41NDc5NDUgMS43MTM1NzQtLjkxNjU2M0MxLjcxMzU3NC0xLjM3NDg0NCAxLjg4MjkzOS0xLjk5MjUyOCAyLjIyMTY2OS0yLjg2OTI0QzIuMzgxMDcxLTMuMjc3NzA5IDIuNDIwOTIyLTMuMzg3Mjk4IDIuNDIwOTIyLTMuNTg2NTVDMi40MjA5MjItNC4wMzQ4NjkgMi4xMDIxMTctNC40MDM0ODcgMS42MDM5ODUtNC40MDM0ODdDLjY1NzUzNC00LjQwMzQ4NyAuMjg4OTE3LTIuOTU4OTA0IC4yODg5MTctMi44NjkyNEMuMjg4OTE3LTIuNzY5NjE0IC4zODg1NDMtMi43Njk2MTQgLjQwODQ2OC0yLjc2OTYxNEMuNTA4MDk1LTIuNzY5NjE0IC41MTgwNTctMi43ODk1MzkgLjU2Nzg3LTIuOTQ4OTQxQy44MzY4NjItMy44ODU0MyAxLjIzNTM2Ny00LjE4NDMwOSAxLjU3NDA5Ny00LjE4NDMwOUMxLjY1Mzc5OC00LjE4NDMwOSAxLjgyMzE2My00LjE4NDMwOSAxLjgyMzE2My0zLjg2NTUwNEMxLjgyMzE2My0zLjYxNjQzOCAxLjcyMzUzNy0zLjM1NzQxIDEuNjUzNzk4LTMuMTY4MTJDMS4yNTUyOTMtMi4xMTIwOCAxLjA3NTk2NS0xLjU0NDIwOSAxLjA3NTk2NS0xLjA3NTk2NUMxLjA3NTk2NS0uMTg5MjkgMS43MDM2MTEgLjEwOTU4OSAyLjI5MTQwNyAuMTA5NTg5QzIuNjc5OTUgLjEwOTU4OSAzLjAxODY4LS4wNTk3NzYgMy4yOTc2MzQtLjMzODczQzMuMTY4MTIgLjE3OTMyOCAzLjA0ODU2OCAuNjY3NDk3IDIuNjUwMDYyIDEuMTk1NTE3QzIuMzkxMDM0IDEuNTM0MjQ3IDIuMDEyNDUzIDEuODIzMTYzIDEuNTU0MTcyIDEuODIzMTYzQzEuNDE0Njk1IDEuODIzMTYzIC45NjYzNzYgMS43OTMyNzUgLjc5NzAxMSAxLjQwNDczMkMuOTU2NDEzIDEuNDA0NzMyIDEuMDg1OTI4IDEuNDA0NzMyIDEuMjI1NDA1IDEuMjg1MTgxQzEuMzI1MDMxIDEuMTk1NTE3IDEuNDI0NjU4IDEuMDY2MDAyIDEuNDI0NjU4IC44NzY3MTJDMS40MjQ2NTggLjU2Nzg3IDEuMTU1NjY2IC41MjgwMiAxLjA1NjA0IC41MjgwMkMuODI2ODk5IC41MjgwMiAuNDk4MTMyIC42ODc0MjIgLjQ5ODEzMiAxLjE3NTU5MkMuNDk4MTMyIDEuNjczNzI0IC45MzY0ODggMi4wNDIzNDEgMS41NTQxNzIgMi4wNDIzNDFDMi41ODAzMjQgMi4wNDIzNDEgMy42MDY0NzYgMS4xMzU3NDEgMy44ODU0MyAuMDA5OTYzTDQuODQxODQzLTMuNzk1NzY2WicvPgo8L2RlZnM+CjxnIGlkPSdwYWdlMSc+Cjx1c2UgeD0nLTcyLjAwMDAwNCcgeT0nLTY3LjcxMDU0OCcgeGxpbms6aHJlZj0nI2cwLTEyMScvPgo8L2c+Cjwvc3ZnPg=="};
+// The line [a,b,c] represents ax + by = c. Both axes use the same scale.
+function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=null, fitOrigin=false, caption=''}) {
+  const anchors=[...points,...segments.flatMap(([x,y,u,v])=>[[x,y],[u,v]])];
+  if(circle){
+    const [x,y,r]=circle;
+    anchors.push([x-r,y-r],[x+r,y+r]);
+  }
+  if(fitOrigin || !anchors.length) anchors.push([0,0]);
+  const baseX=anchors.reduce((sum,p)=>sum+p[0],0)/anchors.length;
+  const baseY=anchors.reduce((sum,p)=>sum+p[1],0)/anchors.length;
+  for(const [a,b,c] of lines){
+    const t=(c-a*baseX-b*baseY)/(a*a+b*b);
+    anchors.push([baseX+a*t,baseY+b*t]);
+  }
+  const xs=anchors.map(p=>p[0]), ys=anchors.map(p=>p[1]);
+  const x0=(Math.max(...xs)+Math.min(...xs))/2, y0=(Math.max(...ys)+Math.min(...ys))/2;
+  const width=560, height=360, margin=30;
+  const scale=Math.min((width-2*margin)/Math.max(5,Math.max(...xs)-Math.min(...xs)),
+    (height-2*margin)/Math.max(5,Math.max(...ys)-Math.min(...ys)));
+  const X=x=>width/2+(x-x0)*scale, Y=y=>height/2-(y-y0)*scale;
+  const left=x0-width/(2*scale), right=x0+width/(2*scale), low=y0-height/(2*scale), high=y0+height/(2*scale);
+  const line=(x,y,u,v,color,dash='',w=2)=>'<line x1="'+X(x)+'" y1="'+Y(y)+'" x2="'+X(u)+'" y2="'+Y(v)+'" stroke="'+color+'" stroke-width="'+w+'" stroke-dasharray="'+dash+'"/>';
+  const label=(x,y,t,extra='')=>'<text x="'+x+'" y="'+y+'" '+extra+'>'+t+'</text>';
+  let fill='', boundaries='', grid='', marks='';
+  if(shade==='outside') fill='<rect width="'+width+'" height="'+height+'" fill="#e1eeea"/>';
+  if(shade==='below'){
+    const [a,b,c]=lines[0];
+    fill='<polygon points="0,'+height+' '+width+','+height+' '+width+','+Y((c-a*right)/b)+' 0,'+Y((c-a*left)/b)+'" fill="#e1eeea"/>';
+  }
+  if(circle){
+    const [x,y,r]=circle;
+    const tag='<circle cx="'+X(x)+'" cy="'+Y(y)+'" r="'+r*scale+'"';
+    if(shade==='outside'||shade==='inside') fill+=tag+' fill="'+(shade==='outside'?'white':'#e1eeea')+'"/>';
+    boundaries+=tag+' fill="none" stroke="#28675f" stroke-width="2.5" '+(shade==='outside'?'stroke-dasharray="6 4"':'')+'/>';
+  }
+  const labels=[];
+  const glyph=(x,y,axis)=>{
+    labels.push([x-2,y-2,x+18,y+18]);
+    return '<image x="'+x+'" y="'+y+'" width="16" height="16" href="data:image/svg+xml;base64,'+axisGlyphs[axis]+'"/>';
+  };
+  if(Y(0)>18&&Y(0)<height-18){
+    const y=Y(0);
+    grid+='<path d="M 8 '+y+' H '+(width-17)+' m -7 -4 l 7 4 -7 4" fill="none" stroke="#444" stroke-width="1.35"/>'+glyph(width-16,y+4,'x');
+  }
+  if(X(0)>18&&X(0)<width-18){
+    const x=X(0);
+    grid+='<path d="M '+x+' '+(height-8)+' V 17 m -4 7 l 4 -7 4 7" fill="none" stroke="#444" stroke-width="1.35"/>'+glyph(x+6,3,'y');
+  }
+  if(X(0)>18&&X(0)<width-18&&Y(0)>18&&Y(0)<height-18&&!points.some(([x,y,name])=>x===0&&y===0&&name)){
+    grid+=label(X(0)-13,Y(0)+17,'O');
+    labels.push([X(0)-15,Y(0),X(0)+2,Y(0)+21]);
+  }
+  const far=2*(right-left+high-low);
+  for(const [a,b,c] of lines){
+    const len=Math.hypot(a,b), t=(c-a*x0-b*y0)/(len*len), x=x0+a*t,y=y0+b*t;
+    boundaries+=line(x-far*b/len,y+far*a/len,x+far*b/len,y-far*a/len,'#9c492f');
+  }
+  if(curve){
+    const coords=Array.from({length:241},(_,i)=>{
+      const x=left+(right-left)*i/240;
+      return X(x)+','+Y(curve(x));
+    });
+    boundaries+='<polyline points="'+coords.join(' ')+'" fill="none" stroke="#28675f" stroke-width="2.5"/>';
+  }
+  for(const segment of segments){
+    const [x,y,u,v]=segment;
+    marks+=line(...segment,'#28675f','6 4');
+    const length=Math.hypot(u-x,v-y);
+    if(!length) continue;
+    for(const [a,b,c] of lines){
+      if(Math.abs(a*u+b*v-c)>1e-7 || Math.abs(a*(v-y)-b*(u-x))>1e-7) continue;
+      const dx=(x-u)/length*10/scale, dy=(y-v)/length*10/scale;
+      marks+=line(u+dx,v+dy,u+dx-dy,v+dy+dx,'#333','',1.3)+line(u+dx-dy,v+dy+dx,u-dy,v+dx,'#333','',1.3);
+      break;
+    }
+  }
+  const seen=new Map();
+  for(const [x,y,name] of points){
+    if(!name) continue;
+    const key=x.toFixed(6)+','+y.toFixed(6);
+    const previous=seen.get(key);
+    seen.set(key,{x,y,name:previous?previous.name+'＝'+name:name});
+  }
+  for(const {x,y,name} of seen.values()){
+    const px=X(x),py=Y(y);
+    const choices=[[9,-9,'start'],[-9,-9,'end'],[9,20,'start'],[-9,20,'end'],
+      [9,38,'start'],[-9,38,'end'],[24,5,'start'],[-24,5,'end']];
+    const labelWidth=Math.max(14,name.length*11);
+    const boxFor=([dx,dy,align])=>[px+dx-(align==='end'?labelWidth:0),py+dy-17,px+dx+(align==='start'?labelWidth:0),py+dy+4];
+    const choice=choices.find(c=>{
+      const [l,t,r,b]=boxFor(c);
+      return l>=4&&r<=width-4&&t>=2&&b<=height-2&&!labels.some(([ll,tt,rr,bb])=>l<rr&&r>ll&&t<bb&&b>tt);
+    })||choices[0];
+    labels.push(boxFor(choice));
+    marks+='<circle cx="'+px+'" cy="'+py+'" r="3.7" fill="#1b2624"/>'+label(px+choice[0],py+choice[1],name,'text-anchor="'+choice[2]+'"');
+  }
+  const legend=caption||[lines.length?'赤茶色は問題に出てくる直線.':'',shade?'淡い緑色は求める領域.':'',shade==='outside'?'破線の円周は含まない.':''].filter(Boolean).join(' ');
+  return '<figure class="diagram"><svg viewBox="0 0 '+width+' '+height+'" overflow="hidden" role="img" aria-label="問題の座標図" style="font: 17px Georgia, serif; fill: #222; paint-order: stroke; stroke: white; stroke-width: 2.5px; stroke-linejoin: round"><rect width="100%" height="100%" fill="white"/>'+fill+grid+boundaries+marks+'</svg>'+(legend?'<figcaption>'+legend+'</figcaption>':'')+'</figure>';
+}
+function circleDiagram(a,b,r,verticals=[],shade=''){
+  return plot({points:[[a,b,'C'],...verticals.map((x,i)=>[x,b,verticals.length>1?'H'+(i+1):'H'])],
+    segments:verticals.flatMap(x=>{
+      const square=r*r-(x-a)**2;
+      if(square<=0) return [[a,b,x,b]];
+      const h=Math.sqrt(square);
+      return [[a,b,x,b],[x,b-h,x,b+h]];
+    }), lines:verticals.map(x=>[1,0,x]), circle:[a,b,r], shade});
+}
+function projection(a,b,c,u=3,v=4){
+  const t=(c-u*a-v*b)/(u*u+v*v), x=a+u*t,y=b+v*t;
+  return plot({points:[[a,b,'P'],[x,y,'Q']],segments:[[a,b,x,y]],lines:[[u,v,c]],caption:'破線は点から直線に下ろした垂線. '});
+}
+const units = ['点と直線','円','軌跡と領域'];
+const items = [
+[0,'mid','中点と内分点','２点の座標と内分比が与えられたら, 内分点の座標をどう求めるか思いつく？',(k,previous)=>{
+const ratios=[[1,1],[1,2],[2,1],[2,3],[3,2]];
+const [m,den]=pick(ratios.filter(([u,v])=>u+':'+v!==previous));
+const a=n(), dx=pick([2,3,4]), dy=pick([1,2,3]);
+const bx=a+dx*(m+den), by=dy*(m+den);
+const px=a+dx*m, py=dy*m;
+const diagram=plot({points:[[a,0,'A'],[bx,by,'B'],[px,py,'P']],segments:[[a,0,bx,by]]});
+const explanation=[
+  ['内分点の公式を使う',
+    '線分 '+inline('\\mathrm{AB}')+' を '+inline('m:n')+' に内分するとは, '+inline('\\mathrm{AP}:\\mathrm{PB}=m:n')+' となること. '+
+    inline('\\mathrm{A}(x_1,y_1),\\ \\mathrm{B}(x_2,y_2)')+' のとき, 内分点 '+inline('\\mathrm{P}(x,y)')+' の座標は次の式で求められる. '+
+    display('x='+frac('nx_1+mx_2','m+n')+',\\qquad y='+frac('ny_1+my_2','m+n'))+
+    '端点 '+inline('\\mathrm{A}')+' の座標には '+inline('n')+' を, 端点 '+inline('\\mathrm{B}')+' の座標には '+inline('m')+' を掛ける. '],
+  ['座標と内分比を代入する',
+    'この問題では '+inline('m='+m+',\\ n='+den)+' である. '+inline('x')+' 座標と '+inline('y')+' 座標をそれぞれ計算する. '+
+    display('\\begin{aligned}x&='+frac(den+'\\cdot '+a+'+'+m+'\\cdot '+bx,m+'+'+den)+'='+frac(den*a+m*bx,m+den)+'='+px+
+      '\\\\ y&='+frac(den+'\\cdot 0+'+m+'\\cdot '+by,m+'+'+den)+'='+frac(m*by,m+den)+'='+py+'\\end{aligned}')+
+    (m===den?'内分比が '+inline('1:1')+' なので, この点は線分 '+inline('\\mathrm{AB}')+' の中点でもある. ':'')]
+];
+const review = {
+  first:'点の並びを '+inline('\\mathrm{A}\\;\\text{—}\\;\\mathrm{P}\\;\\text{—}\\;\\mathrm{B}')+' と見る. '+inline('\\mathrm{A}')+' から '+inline('\\mathrm{P}')+' までが '+m+' の割合で, '+inline('\\mathrm{P}')+' から '+inline('\\mathrm{B}')+' までが '+den+' の割合になる. ',
+  method:'この問題では '+inline('m='+m+',\\ n='+den)+' なので, '+inline('\\mathrm{A}')+' の座標に '+den+' を, '+inline('\\mathrm{B}')+' の座標に '+m+' を掛ける. 分母は '+inline('m+n='+ (m+den))+' になる. まず '+inline('x')+' 座標だけを代入すると, 次の式になる. '+display('x='+frac(den+'\\cdot '+a+'+'+m+'\\cdot '+bx,m+'+'+den))
+};
+const firstHint='まず '+inline('x')+' 座標だけを考えよう. '+inline('\\mathrm{AP}:\\mathrm{PB}='+m+':'+den)+' だから, '+inline('\\mathrm{A}')+' の '+inline('x')+' 座標に '+inline(String(den))+' を, '+inline('\\mathrm{B}')+' の '+inline('x')+' 座標に '+inline(String(m))+' を掛ける. その和を '+inline(m+'+'+den)+' で割る式を書いてみよう. ';
+return ['A('+a+', 0), B('+bx+', '+by+') を結ぶ線分を '+m+'：'+den+' に内分する点を求めよ. ',
+  '', '', [], diagram, {explanation,review,firstHint,answer:inline('\\mathrm{P}\\left('+px+',\\ '+py+'\\right)')},m+':'+den];
+}],
+[0,'perp','垂直な直線','ある直線と垂直で, 指定された点を通る直線を求めるとき, 最初に何を調べるか思いつく？',(k,previous)=>{
+const m=pick([2,3,4,5,6,7,8].filter(value=>value!==previous)), a=n(), b=n();
+if(k) return ['点 ('+a+', '+b+') を通り, 直線 x = '+m+' に垂直な直線の方程式を求めよ. ','y = '+b,'x が一定の直線は縦向き. それに垂直な直線は横向きなので, 通る点の y 座標がそのまま一定値になる. ', ['もとの直線の向きは (0, 1)','垂直な直線の向きは (1, 0)','点 ('+a+', '+b+') を通るので y = '+b], plot({points:[[a,b,'P']], lines:[[1,0,m],[0,1,b]]})];
+return ['点 ('+a+', '+b+') を通り, 直線 y = '+m+'x に垂直な直線の方程式を求めよ. ','y − '+b+' = −(x − '+a+')／'+m,'もとの傾きは '+m+'.垂直な直線の傾きは −1／'+m+' なので, 点と傾きから方程式を立てる. ', [m+' × (−1／'+m+') = −1','y − '+b+' = (−1／'+m+')(x − '+a+')'], plot({points:[[a,b,'P']], lines:[[m,-1,0],[1,m,a+m*b]]}), null, m];
+}],
+[0,'dist','点と直線の距離','点と直線の距離を求めるとき, どんな方法で求めるか思いつく？',(k,previous)=>{
+const [u,v,w]=pick([[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17]].filter(([x,y])=>-x/y!==previous));
+const a=n(), b=n(), t=k?2*n():n();
+const c=u*a+v*b+w*t, lhs=u+'x + '+v+'y';
+return ['点 ('+a+', '+b+') と直線 '+lhs+' = '+c+' の距離を求めよ. ',String(t),
+  '右辺を左辺に移して ax + by + c = 0 の形にする. 点の座標を代入した値の絶対値は '+w*t+'. √('+u+'² + '+v+'²) = '+w+' で割る. ',
+  [lhs+' − '+c+' = 0','d = |'+u+' × '+a+' + '+v+' × '+b+' − '+c+'|／√('+u+'² + '+v+'²)','d = '+w*t+'／'+w+' = '+t],
+  projection(a,b,c,u,v),{review:{
+    first:'右辺の '+c+' を左辺に移すと '+inline(lhs+'-'+c+'=0')+'. 距離公式の '+inline('a,b,c')+' に入るのは '+u+', '+v+', '+inline('-'+c)+' である. ',
+    method:'直線の係数は '+u+', '+v+', '+inline('-'+c)+', 点の座標は '+inline('('+a+','+b+')')+'. 分子には点の座標を代入し, 分母には直線の '+inline('x,y')+' の係数を入れる. '+display('d='+frac('\\left|'+u+'\\cdot '+a+'+'+v+'\\cdot '+b+'-'+c+'\\right|','\\sqrt{'+u+'^2+'+v+'^2}'))
+  }},-u/v];
+}],
+[1,'center','円の中心と半径','展開された円の方程式を見て, 中心と半径の求め方が思いつく？',k=>{
+const a=n(), b=n(), r=n();
+const eq=shift('x',a)+' + '+shift('y',b)+' = '+r*r;
+return ['円 x² + y² − '+2*a+'x − '+2*b+'y'+(a*a+b*b===r*r?'':sum('',a*a+b*b-r*r))+' = 0 の中心と半径を求めよ. ','中心 ('+a+', '+b+'), 半径 '+r,'x と y の項をそれぞれ平方完成すると '+eq+'.右辺は半径の２乗. ', ['x² − '+2*a+'x = '+shift('x',a)+' − '+a*a,'y² − '+2*b+'y = '+shift('y',b)+' − '+b*b,eq+' ⇒ r = √'+r*r+' = '+r], circleDiagram(a,b,r)];
+}],
+[1,'tangent','円と直線','円と直線の共有点の個数を調べる方法が思いつく？',k=>{
+const a=n(), b=n(), r=n();
+const eq=shift('x',a)+' + '+shift('y',b)+' = '+r*r;
+const alternateHint='直線の式を円の方程式に代入して, 残った '+inline('y')+' の方程式に実数解が何個あるかを考えよう. ';
+const alternate=k
+  ? '円の方程式に '+inline('x=t')+' を代入すると, '+display('(y-'+b+')^2='+r*r+'-(t-'+a+')^2')+
+    '接するときは '+inline('y')+' の実数解が１個. 右辺が '+inline('0')+' になる条件から '+display('(t-'+a+')^2='+r*r+'\\quad\\Longrightarrow\\quad t='+a+'\\pm '+r)+
+    'したがって '+inline('t='+ (a-r))+' または '+inline('t='+(a+r))+'. '
+  : null;
+if(k) return ['円 '+eq+' に接する直線 x = t の t をすべて求めよ. ','t = '+(a-r)+' または '+(a+r),'中心 ('+a+', '+b+') と縦の直線 x = t の距離は |t − '+a+'|.接する条件は距離が半径 '+r+' と等しいこと. ', ['|t − '+a+'| = '+r,'t − '+a+' = ±'+r,'t = '+(a-r)+' または '+(a+r)], circleDiagram(a,b,r,[a-r,a+r]),{alternateHint,alternate}];
+const u=pick([1,-1]), m=pick([1,2,3]), q=2*m*m;
+const h=2*m+pick([-1,0,1]), c=u*a+b+h;
+const line=(u===1?'x':'-x')+'+y='+c;
+const delta=2*q-h*h;
+const signed=value=>value<0?String(value):'+'+value;
+const count=delta>0?'２個':delta===0?'１個':'０個';
+const explanation=[
+ ['中心から直線までの距離を求める',
+  '中心は '+inline('\\mathrm{C}('+a+','+b+')')+', 半径の２乗は '+inline('r^2='+q)+'. 直線の式の右辺を左辺に移し, 距離の公式に代入する. '+
+  display('d='+frac('|'+(u===1?a:'-'+a)+'+'+b+signed(-c)+'|','\\sqrt{2}')+'='+frac(h,'\\sqrt{2}'))],
+ ['距離を半径と比べる',
+  '距離と半径はいずれも非負なので, ２乗で比べられる. '+
+  display('d^2='+frac(h*h,2)+(delta>0?'<':delta===0?'=':'>')+q+'=r^2')+
+  (delta>0?'直線は円の内部を通る. ':delta===0?'直線は円に接する. ':'直線は円の外側を通る. ')+'したがって, 共有点は'+count+'. ']
+];
+const substitution='直線から '+inline('y-'+b+'='+h+(u===1?'-':'+')+'(x-'+a+')')+' と表し, 円の式に代入する. '+
+ inline('X=x-'+a)+' とおくと '+display('2X^2'+signed(-2*u*h)+'X'+(h*h===q?'':signed(h*h-q))+'=0')+
+ '判別式は '+inline('D='+4*delta)+'. '+inline('X')+' の実数解１つに対して '+inline('y')+' が１つ決まるので, 共有点は'+count+'. ';
+return ['円 '+shift('x',a)+' + '+shift('y',b)+' = '+q+' と直線 '+inline(line)+' の共有点はいくつあるか. ', '', '', [],
+ plot({points:[[a,b,'C']],lines:[[u,1,c]],circle:[a,b,Math.sqrt(q)]}),{explanation,answer:count,alternate:substitution}];
+}],
+[2,'locus','軌跡','２つの定点から等距離にある点の軌跡を求めるとき, 軌跡を求める方法が思いつく？',k=>{
+const a=n(), b=n(), s=n();
+const B=k?'('+(a+2*s)+', '+(b+2*s)+')':'('+(a+2*s)+', '+b+')';
+return ['A('+a+', '+b+') と B'+B+' から等距離にある点 P の軌跡を求めよ. ',k?'直線 x + y = '+(a+b+2*s):'直線 x = '+(a+s),'P(x, y) とおき, PA² = PB² とする. 展開して２次の項を消すと答えの直線になる. この直線上では逆に PA² = PB² が成り立つ. ', [shift('x',a)+' + '+shift('y',b)+' = '+shift('x',a+2*s)+' + '+shift('y',k?b+2*s:b),k?4*s+'(x + y) = '+4*s*(a+b+2*s):4*s+'x = '+4*s*(a+s),k?'x + y = '+(a+b+2*s):'x = '+(a+s)], plot({points:[[a,b,'A'],[a+2*s,k?b+2*s:b,'B']],segments:[[a,b,a+2*s,k?b+2*s:b]],lines:[[1,k?1:0,k?a+b+2*s:a+s]]})];
+}],
+[2,'region','不等式の表す領域','不等式が表す領域を図示するとき, 境界のどちら側か, 境界を含むかをどう判断するか思いつく？',k=>{
+const a=n(), b=n(), r=n();
+if(k) return ['不等式 '+shift('x',a)+' + '+shift('y',b)+' > '+r*r+' が表す領域を説明せよ. ','中心 ('+a+', '+b+'), 半径 '+r+' の円の外部. 円周は含まない. ','左辺は中心からの距離の２乗. 半径の２乗より大きい点を選ぶ. 等号がないので円周は除く. ', ['中心からの距離を d とすると d² > '+r*r,'d ≥ 0 より d > '+r,'円周上では d = '+r+' となり, 不等式を満たさない. '], circleDiagram(a,b,r,[],'outside')];
+return ['不等式 y ≤ '+a+'x + '+b+' が表す領域を説明せよ. ','直線 y = '+a+'x + '+b+' の下側. 境界線を含む. ','各 x について, 直線上の y 座標より小さいか等しい点を選ぶ. ', ['境界線は y = '+a+'x + '+b,'例えば x = 0 では y ≤ '+b,'等号があるので, 境界線を実線で描く. '], plot({lines:[[a,-1,b]],shade:'below'})];
+}]
+];
+// Each formula is marked explicitly so Japanese prose stays outside TeX.
+const inline = tex => '\\(' + tex + '\\)';
+const display = tex => '\\[' + tex + '\\]';
+const frac = (a,b) => '\\dfrac{' + a + '}{' + b + '}';
+function reducedFraction(numerator, denominator) {
+  let a = Math.abs(numerator), b = denominator;
+  while(b) [a,b] = [b,a%b];
+  const top = numerator/a, bottom = denominator/a;
+  if(bottom===1) return String(top);
+  return (top<0?'-':'') + frac(Math.abs(top),bottom);
+}
+const root = a => '\\sqrt{' + a + '}';
+const absolute = a => '\\left|' + a + '\\right|';
+
+function formatProblem([prompt,answer,approach,steps,diagram,worked]) {
+  // Convert existing generated formula fragments, preserving their numerical values.
+  const convert = formula => formula
+    .replace(/√\(([^()]*)\)|√(\d+)/g, (_, terms, number) => root((terms ?? number).replaceAll('²','^2')))
+    .replace(/\|([^|]+)\|/g, (_,value) => absolute(value))
+    .replace(/(\\left\|[^|]+\|)／(\\sqrt\{[^}]+\})/g, (_,numerator,denominator) => frac(numerator,denominator))
+    .replace(/(\\left\|[^|]+\|)／(\d+)/g, (_,a,b)=>frac(a,b))
+    .replace(/(\([^()]+\)|[−]?[A-Za-z0-9]+(?:²)?)／([A-Za-z0-9]+(?:²)?)/g, (_,a,b)=>frac(a,b))
+    .replace(/[A-Z]+/g, name => '\\mathrm{' + name + '}').replaceAll('²','^{2}').replaceAll('−','-').replaceAll('×','\\times ')
+    .replaceAll('±','\\pm ').replaceAll('≤','\\leqq ').replaceAll('≥','\\geqq ')
+    .replaceAll('＜','\\lt ').replaceAll('＞','\\gt ').replaceAll('＝','=')
+    .replaceAll('<','\\lt ').replaceAll('>','\\gt ').replaceAll('⇒','\\quad\\Longrightarrow\\quad ').replaceAll('：',':');
+  const fragments = /[A-Za-z0-9(√|−±][A-Za-z0-9()²√|−±+×／＝=≤≥<>＜＞⇒：, ]*/g;
+  function prose(value) {
+    return value.replace(/\.(?=\S)/g,'. ').replace(fragments, match => {
+      const formula = match.trimEnd().replace(/,$/,'');
+      return inline(convert(formula)) + match.slice(formula.length);
+    });
+  }
+  function line(value) {
+    return /^[A-Za-z0-9(√|−±][A-Za-z0-9()²√|−±+×／＝=≤≥<>＜＞⇒：, ]*$/.test(value)
+      ? '<div class="equation">' + display(convert(value)) + '</div>'
+      : prose(value);
+  }
+  return [prose(prompt),line(answer),prose(approach),steps.map(line),diagram,worked];
+}
+
+function typeset(view) {
+  if (window.MathJax.typesetPromise) {
+    window.MathJax.typesetPromise([view]).catch(console.error);
+    return;
+  }
+  const loader = document.querySelector('#mathjax');
+  loader.addEventListener('load', () => typeset(view), {once:true});
+  loader.addEventListener('error', () => {
+    const note = document.createElement('p');
+    note.textContent = '数式を表示できませんでした. ネット接続を確認して, ページを再読み込みしてください. ';
+    view.prepend(note);
+  }, {once:true});
+}
+const answerFraction = (numerator, denominator) => {
+  const tex = reducedFraction(numerator, denominator);
+  return tex.replace(/\\dfrac\{(\d+)\}\{(\d+)\}/, '$1／$2').replace('-', '−');
+};
+const advanced = [
+[0,'点と直線①',()=>{
+  const a=n(), b=n(), h=n();
+  const c=3*a+4*b+5*h;
+  return ['点 P('+a+', '+b+') から直線 3x + 4y = '+c+' 上の点 Q までの距離が最小になる Q の座標と, その最小値を求めよ. ',
+    'Q('+answerFraction(5*a+3*h,5)+', '+answerFraction(5*b+4*h,5)+'), 最小値は '+h,
+    '最短距離を与えるのは垂線の足. 直線の法線方向に沿って Q を表し, 直線の方程式に代入する. ',
+    ['Q('+a+' + 3t, '+b+' + 4t)','3('+a+' + 3t) + 4('+b+' + 4t) = '+c,'25t = '+5*h,'t = '+h+'／5','PQ = 5t = '+h], projection(a,b,c)];
+}],
+[0,'点と直線②',()=>{
+  const a=n(), b=n(), h=n(), c=3*a+4*b;
+  return ['原点からの距離が '+h+' で, 直線 3x + 4y = '+c+' に平行な直線をすべて求めよ. さらに点 P('+a+', '+b+') に近い方と, P からの距離を求めよ. ',
+    '3x + 4y = ±'+5*h+'. P に近いのは 3x + 4y = '+5*h+', 距離は '+answerFraction(Math.abs(c-5*h),5)+'. ',
+    '平行な直線の係数を揃えると, 距離の比較は定数項の差の比較になる. ',
+    ['3x + 4y = t','|t|／5 = '+h,'t = ±'+5*h,'P からの距離は |'+c+' − t|／5. '+c+' は正なので, 正の t の方が近い. '], plot({points:[[a,b,'P']], lines:[[3,4,5*h],[3,4,-5*h]]})];
+}],
+[1,'円①',()=>{
+  const a=n(), b=n(), k=n();
+  return ['円 (x − '+a+')² + (y − '+b+')² = '+25*k*k+' を直線 x = t で切る. 弦の長さが '+8*k+' となる t をすべて求めよ. ',
+    't = '+(a-3*k)+' または '+(a+3*k),
+    '円の中心から弦に下ろした垂線は弦を２等分する. 図の中心と弦の中点, 弦の端点を結ぶと直角三角形ができる. 斜辺は円の半径で, 直角をはさむ１辺は弦の長さの半分になる. 三平方の定理で残りの１辺を求める. 中心から左右に同じ距離だけ離れた直線があるので, 絶対値の式を解く. ',
+    ['d² + '+(4*k)+'² = '+(5*k)+'²','d² = '+9*k*k,'|t − '+a+'| = '+3*k,'t = '+(a-3*k)+' または '+(a+3*k)], circleDiagram(a,b,5*k,[a-3*k,a+3*k])];
+}],
+[1,'円②',()=>{
+  const a=n(), b=n(), k=n();
+  return ['２点 A('+a+', '+(b-k)+'), B('+a+', '+(b+k)+') を通り, 直線 x = '+(a+2*k)+' に接する円の中心と半径を求めよ. ',
+    '中心 C('+answerFraction(4*a+3*k,4)+', '+b+'), 半径 '+answerFraction(5*k,4)+'. ',
+    '中心は線分 AB の垂直二等分線上にある. 円が A を通る条件と, 直線に接する条件を半径の２乗で結ぶ. 接するためには中心と直線の距離が半径に等しい. 距離と半径はともに非負なので, ２乗して等しいことを確かめれば十分である. ',
+    ['C('+a+' + t, '+b+')','CA² = t² + '+k*k,'r² = (t − '+2*k+')²','t² + '+k*k+' = (t − '+2*k+')²',(4*k)+'t = '+3*k*k,'t = '+3*k+'／4, r = '+5*k+'／4'], plot({points:[[a,b-k,'A'],[a,b+k,'B'],[a+3*k/4,b,'C']],segments:[[a+3*k/4,b,a+2*k,b]],lines:[[1,0,a+2*k]],circle:[a+3*k/4,b,5*k/4]})];
+}],
+[2,'軌跡と領域①',()=>{
+  const k=n();
+  return ['２点 A(0, 0), B('+3*k+', 0) に対し, PA = 2PB を満たす点 P の軌跡を求めよ. ',
+    '円 (x − '+4*k+')² + y² = '+4*k*k,
+    '距離は非負なので, 条件を２乗しても同値. 展開して平方完成する. ',
+    ['x² + y² = 4((x − '+3*k+')² + y²)','x² + y² − '+8*k+'x + '+12*k*k+' = 0','(x − '+4*k+')² + y² = '+4*k*k], plot({points:[[0,0,'A'],[3*k,0,'B']],circle:[4*k,0,2*k]})];
+}],
+[2,'軌跡と領域②',()=>{
+  const a=1+Math.floor(Math.random()*10), b=1+Math.floor(Math.random()*10);
+  const r=2+Math.floor(Math.random()*5);
+  const c=3*a+4*b, lo=c-5*r, hi=c+5*r;
+  const dx=frac(3*r,5), dy=frac(4*r,5);
+  const coord=(sign)=>'\\left('+a+sign+dx+',\\ '+b+sign+dy+'\\right)';
+  const simplifiedCoord=sign=>'\\left('+reducedFraction(5*a+sign*3*r,5)+',\\ '+reducedFraction(5*b+sign*4*r,5)+'\\right)';
+  const figure=plot({
+    points:[[a,b,'C'],[a+3*r/5,b+4*r/5,'P'],[a-3*r/5,b-4*r/5,'Q']],
+    segments:[[a,b,a+3*r/5,b+4*r/5],[a,b,a-3*r/5,b-4*r/5]],
+    lines:[[3,4,hi],[3,4,lo]], circle:[a,b,r], shade:'inside',
+    caption:'点 '+inline('\\mathrm{P}')+' を通る接線は '+inline('3x+4y='+hi)+', 点 '+inline('\\mathrm{Q}')+' を通る接線は '+inline('3x+4y='+lo)+'. '
+  });
+  const explanation=[
+    ['直線を平行に動かす',
+      '求めたい値を '+inline('k')+' とおき, '+inline('3x+4y=k')+' を考える. この直線上では, どの点でも '+inline('3x+4y')+' の値は '+inline('k')+' になる. '+inline('k')+' を変えると, 傾きはそのままで直線が平行に動く. したがって, 直線と円の内部または円周が共有点をもつような '+inline('k')+' の範囲を求めればよい. '],
+    ['中心から直線までの距離を求める',
+      '円の中心は '+inline('\\mathrm{C}('+a+', '+b+')')+', 半径は '+inline(String(r))+' である. 直線を '+inline('3x+4y-k=0')+' として, 点と直線の距離の公式を使う. '+
+      display('d='+frac('\\left|3\\cdot '+a+'+4\\cdot '+b+'-k\\right|','\\sqrt{3^2+4^2}')+'='+frac('\\left|k-'+c+'\\right|',5))],
+    ['共有点をもつ範囲を求める',
+      '距離が半径より小さいときは, 直線が円の内部を通る. 距離が半径と等しいときは, 円周上の１点で接する. 円周も領域に含まれるため, 等号を含める. '+
+      display('\\begin{aligned}'+frac('\\left|k-'+c+'\\right|',5)+'&\\leqq '+r+'\\\\ \\left|k-'+c+'\\right|&\\leqq '+5*r+'\\\\ -'+5*r+'&\\leqq k-'+c+'\\leqq '+5*r+'\\\\ '+lo+'&\\leqq k\\leqq '+hi+'\\end{aligned}')+
+      'よって最大値は '+inline(String(hi))+', 最小値は '+inline(String(lo))+' である. 図の２本の赤い直線が, この範囲の両端に対応する. '],
+    ['最大値・最小値をとる点を求める',
+      '両端では直線が円に接するので, 求める点は中心から直線に下ろした垂線の足である. 接線の傾きは '+inline('-'+frac(3,4))+' だから, それに垂直な直線の傾きは '+inline(frac(4,3))+' になる. '+
+      display('y-'+b+'='+frac(4,3)+'(x-'+a+')')+
+      'この式を '+inline('3x+4y=k')+' に代入して, 接点の座標を求める. '+
+      display('\\begin{aligned}3x+4\\left('+b+'+'+frac(4,3)+'(x-'+a+')\\right)&=k\\\\ '+frac(25,3)+'(x-'+a+')&=k-'+c+'\\\\ x-'+a+'&='+frac(3,25)+'(k-'+c+')\\\\ y-'+b+'&='+frac(4,25)+'(k-'+c+')\\end{aligned}')+
+      inline('k='+hi)+' のとき '+inline('k-'+c+'='+5*r)+' だから, 最大値をとる点は '+inline('\\mathrm{P}'+coord('+'))+' である. '+
+      inline('k='+lo)+' のとき '+inline('k-'+c+'=-'+5*r)+' だから, 最小値をとる点は '+inline('\\mathrm{Q}'+coord('-'))+' である. ']
+  ];
+  const answer='最大値 '+inline(String(hi))+'（'+inline('\\mathrm{P}'+simplifiedCoord(1))+'）, 最小値 '+inline(String(lo))+'（'+inline('\\mathrm{Q}'+simplifiedCoord(-1))+'）';
+  return ['領域 (x − '+a+')² + (y − '+b+')² ≤ '+r*r+' における 3x + 4y の最大値と最小値を求めよ. それぞれどの点でとるかも求めよ. ', '', '', [], figure, {explanation,answer}];
+}]
+];
+
+const challengeRules = [
+  {index:5, needs:['region','dist','tangent']},
+  {index:3, needs:['center','tangent']},
+  {index:0, needs:['dist','perp']},
+  {index:4, needs:['locus']},
+  {index:2, needs:['tangent']},
+  {index:1, needs:['dist']}
+];
+// Each kind has separately checked formulas, with deterministic numerical variants.
+const fusionProblems = [
+  k=>{
+    const a=k+2, b=k+3, v=a*a+b*b;
+    const explanation=[
+      ['対称な点をとる', inline('\\mathrm{A}(0,'+a+')')+' を '+inline('x')+' 軸に関して対称移動した点を '+inline('\\mathrm{A}^{\\prime}(0,-'+a+')')+' とする. '+inline('\\mathrm{P}')+' は軸上にあるので '+inline('\\mathrm{AP}=\\mathrm{A}^{\\prime}\\mathrm{P}')+' である. '],
+      ['最短になる位置を求める','三角不等式より '+inline('\\mathrm{A}^{\\prime}\\mathrm{P}+\\mathrm{PB}\\geqq\\mathrm{A}^{\\prime}\\mathrm{B}')+' となる. 等号が成り立つのは, '+inline('\\mathrm{P}')+' が線分 '+inline('\\mathrm{A}^{\\prime}\\mathrm{B}')+' と '+inline('x')+' 軸の交点のときである. '+
+        '２点の高さの差は '+inline('3\\cdot '+a)+' で, '+inline('\\mathrm{A}^{\\prime}')+' から軸までの高さの差は '+inline(String(a))+' である. したがって, 交点は線分を '+inline('1:2')+' に内分する. '+
+        display('x='+frac('3\\cdot '+b,3)+'='+b+',\\qquad y=0')],
+      ['最短距離を計算する',display('\\mathrm{A}^{\\prime}\\mathrm{B}=\\sqrt{('+3*b+')^2+('+3*a+')^2}=3\\sqrt{'+v+'}')]];
+    return ['A(0, '+a+'), B('+3*b+', '+2*a+') とする. x 軸上を動く点 P について, AP + PB の最小値と, そのときの P の座標を求めよ. ', '', '', [],
+      plot({points:[[0,a,'A'],[0,-a,'A′'],[3*b,2*a,'B'],[b,0,'P']],segments:[[0,-a,3*b,2*a],[0,a,b,0]],fitOrigin:true,caption:'点 '+inline('\\mathrm{A}')+' を '+inline('x')+' 軸の反対側に移し, 線分 '+inline('\\mathrm{A}^{\\prime}\\mathrm{B}')+' と '+inline('x')+' 軸の交点を見る. '}),
+      {explanation,answer:'最小値は '+inline('3\\sqrt{'+v+'}')+', そのとき '+inline('\\mathrm{P}('+b+',0)')+'. '}];
+  },
+  k=>{
+    const q=2*(k+1), h=1+q*q/2, v=q*q+1;
+    const explanation=[
+      ['距離の２乗を式にする',inline('\\mathrm{P}\\left(x,'+frac('x^2',2)+'\\right)')+' とおく. 距離は非負なので, 距離の２乗が最小になる点を探せばよい. '+
+        display('\\mathrm{AP}^2=x^2+\\left('+frac('x^2',2)+'-'+h+'\\right)^2')],
+      ['２次関数に帰着する',inline('t=x^2\\quad(t\\geqq 0)')+' とおいて平方完成する. '+
+        display('\\begin{aligned}\\mathrm{AP}^2&=t+\\left('+frac('t',2)+'-'+h+'\\right)^2\\\\&='+frac(1,4)+'(t-'+q*q+')^2+'+v+'\\end{aligned}')],
+      ['元の座標に戻す',inline('t='+q*q)+' は '+inline('t\\geqq0')+' を満たすので, 最小値をとる. '+inline('x=\\pm '+q)+' に対して '+inline('y='+q*q/2)+' である. ']];
+    return ['放物線 y = x²／2 上を動く点 P と, 点 A(0, '+h+') との距離の最小値を求めよ. また, そのときの P の座標をすべて求めよ. ', '', '', [],
+      plot({points:[[0,h,'A'],[q,q*q/2,'P₁'],[-q,q*q/2,'P₂']],segments:[[0,h,q,q*q/2],[0,h,-q,q*q/2]],curve:x=>x*x/2,fitOrigin:true,caption:'左右対称な２点で, 点 A からの距離が等しくなる. '}),
+      {explanation,answer:'最小値は '+inline('\\sqrt{'+v+'}')+', そのとき '+inline('\\mathrm{P}\\left(\\pm '+q+',\\ '+q*q/2+'\\right)')+'. '}];
+  },
+  k=>{
+    const a=5*(k+1), b=4*(k+1), d=3*(k+1);
+    const explanation=[
+      ['弦の半分と中心からの距離を結びつける','円の中心 '+inline('\\mathrm{C}('+a+',0)')+' から直線に下ろした垂線の足を '+inline('\\mathrm{H}')+' とすると, '+inline('\\mathrm{H}')+' は弦の中点になる. 半径が '+inline(String(a))+' なので, 三平方の定理より弦の長さが '+inline(String(2*b))+' 以上である条件は '+inline('\\mathrm{CH}^2\\leqq '+a+'^2-'+b+'^2='+d*d)+' である. '],
+      ['定数の範囲を求める',inline('kx-y=0')+' と中心の距離を求める. '+
+        display('\\mathrm{CH}='+frac(a+'|k|','\\sqrt{k^2+1}')+'\\leqq '+d)+
+        '両辺が非負なので２乗できる. 正の共通因数で割って整理すると, 次の不等式が得られる. '+
+        display('\\begin{aligned}25k^2&\\leqq9(k^2+1)\\\\16k^2&\\leqq9\\\\-'+frac(3,4)+'&\\leqq k\\leqq '+frac(3,4)+'\\end{aligned}')]];
+    return ['円 (x − '+a+')² + y² = '+a*a+' を直線 y = kx が切るとき, 弦の長さが '+2*b+' 以上になるような k の範囲を求めよ. ', '', '', [],
+      plot({points:[[0,0,'O'],[a,0,'C'],[16*a/25,12*a/25,'H']],lines:[[3,-4,0]],segments:[[a,0,16*a/25,12*a/25]],circle:[a,0,a],caption:'弦の長さが条件の境目になるときの図. 破線は中心から弦への垂線. '}),
+      {explanation,answer:inline('-'+frac(3,4)+'\\leqq k\\leqq '+frac(3,4))}];
+  }
+];
+const basicGuides = {
+  mid:['内分比の前の数が, 点 '+inline('\\mathrm{A}')+' から内分点までの長さの比になる. ', '内分比と '+inline('\\mathrm{AP}:\\mathrm{PB}')+' の対応が分からなかった', '内分点の公式で, どちらの座標にどちらの比を掛けるか迷った'],
+  perp:['まず, もとの直線が縦・横のどちらか, または傾きがいくつかを確かめる. ', 'もとの直線から垂直な方向が分からなかった', '通る点と傾きから直線の式を作れなかった'],
+  dist:['直線の方程式を '+inline('ax+by+c=0')+' の形に直してみよう. ', '直線の式を距離公式に使う形に直せなかった', '点の座標を公式のどこに代入するか迷った'],
+  center:[''+inline('x')+' の項と '+inline('y')+' の項を分けて平方完成しよう. ', '平方完成で何を足し引きするか迷った', '平方完成した式から中心と半径を読めなかった'],
+  tangent:['円の中心・半径を読み取り, 中心から直線までの距離を考えよう. ', '距離を比べる・式を代入するなど, 調べ方を選べなかった', '距離の比較や, 方程式の実数解の個数から判断できなかった', 'center'],
+  locus:['動く点を '+inline('\\mathrm{P}(x,y)')+' と置き, ２つの距離の２乗を等しい式で結ぼう. ', '等距離という条件を座標の式にできなかった', '２次の項を整理して軌跡の式にできなかった'],
+  region:['まず等号の場合の境界を描こう. 次に, 境界にない点を１つ代入してみよう. ', '境界が直線か円か分からなかった', '境界のどちら側を塗るか, 境界を含むか迷った']
+};
+const advancedGuides = [
+  ['最短になる点は, 点から直線に下ろした垂線の足. その垂線の方程式を考えよう. ', '垂線の方程式を立てられなかった', '２直線の交点から距離を求められなかった','perp','dist'],
+  ['平行な直線は '+inline('x')+' と '+inline('y')+' の係数をそろえて, 定数項だけを変えて書ける. ', '平行な直線を定数を含む式で表せなかった','距離の式から２本を求めて比べられなかった','dist','dist'],
+  ['円の中心から弦に垂線を下ろすと, 弦が２等分される. ', '弦の半分・半径・垂線でできる直角三角形に気づかなかった','中心からの距離を求めても, 直線の定数を出せなかった','tangent','tangent'],
+  ['２点を通る円の中心は, その２点から等距離にある. ', '円の中心がどの直線上にあるか分からなかった','半径と接線までの距離を結びつけられなかった','center','tangent'],
+  ['距離の比の式を２乗して, 動点の座標で表そう. ', '距離の比を座標の式にできなかった','式を整理して円の中心と半径を読めなかった','locus','center'],
+  ['求めたい値を '+inline('k')+' と置き, 直線 '+inline('3x+4y=k')+' を平行に動かして考えよう. ', '求めたい値を平行な直線の式にできなかった','直線と円が共有点をもつ範囲や, 両端の接点を求められなかった','region','tangent']
+];
+const fusionGuides = [
+  ['片方の定点を '+inline('x')+' 軸について対称移動すると, 折れ線の長さを考えやすい. ', '対称移動で距離の和を言い換えられなかった','一直線になる位置を内分比で求められなかった','dist','mid'],
+  ['点までの距離の２乗を求めて, '+inline('x^2')+' を一つの文字で置こう. ', '放物線上の点までの距離を座標で表せなかった','平方完成して最小となる点を求められなかった','locus','center'],
+  ['弦の中点・円の中心・弦の端点でできる直角三角形を考えよう. ', '弦の長さの条件を中心からの距離に直せなかった','距離の不等式を '+inline('k')+' の範囲に直せなかった','tangent','dist']
+];
+function guideFor(entry) {
+  return entry.fusion ? fusionGuides[entry.number] : entry.rule ? advancedGuides[entry.rule.index] : basicGuides[entry.id];
+}
+function nextFusion(run) {
+  const generate=fusionProblems[run.fusion];
+  if(!generate) return null;
+  const number=run.fusion++;
+  return {id:'fusion-'+number, fusion:true, number, problem:formatProblem(generate(1))};
+}
+function startPractice(scope, answers) {
+  const rules = challengeRules.filter(rule => rule.needs.every(id => scope.some(item => item[1]===id)));
+  const ordered = [...scope].sort((a,b)=>Number(answers[a[1]])-Number(answers[b[1]]));
+  return {rules, queue:ordered.slice(0,3), scope, solved:new Set(), used:new Set(),
+    recovered:new Set(), assessed:new Set(), tried:new Map(), count:0, retry:null, fusion:0,
+    passedAdvanced:false, continueFusion:true};
+}
+function basicEntry(item, reviewing=false, previousVariant, alternate=false) {
+  const raw=item[4](alternate,previousVariant);
+  return {id:item[1], source:item, problem:formatProblem(raw), reviewing, variant:raw[6], alternate};
+}
+function freshExercise(run, entry) {
+  const seen=run.tried.get(entry.id) || new Set([entry.problem[0]]);
+  for(let i=0;i<12;i++){
+    let candidate;
+    if(entry.source){
+      candidate=basicEntry(entry.source,true,entry.variant,entry.alternate);
+    }else{
+      const raw=entry.rule ? advanced[entry.rule.index][2]() : fusionProblems[entry.number](i+2);
+      candidate={...entry,problem:formatProblem(raw),reviewing:true};
+    }
+    if(!seen.has(candidate.problem[0])) return {...candidate,verifiedPractice:true};
+  }
+  return null;
+}
+function nextEntry(run) {
+  while(run.queue.length){
+    const item=run.queue.shift();
+    if(!run.used.has(item[1])) return basicEntry(item);
+  }
+  const rule=run.rules.find(rule=>!run.used.has('advanced-'+rule.index) && rule.needs.every(id=>run.solved.has(id)));
+  if(!rule) return run.passedAdvanced && run.continueFusion ? nextFusion(run) : null;
+  return advancedEntry(rule);
+}
+function advancedEntry(rule, direct=false) {
+  return {id:'advanced-'+rule.index, rule, direct, problem:formatProblem(advanced[rule.index][2]())};
+}
+function recoveryEntry(run, entry, outcome, scope) {
+  if(run.recovered.has(entry.id)) return null;
+  run.recovered.add(entry.id);
+  const guide=guideFor(entry);
+  const focus={outcome, from:entry.id, label:outcome==='first'?guide[1]:outcome==='method'?guide[2]:null};
+  const withFocus=exercise=>({...exercise,focus});
+  const id=outcome==='first' ? guide[3] : outcome==='method' ? guide[4] : null;
+  const item=scope.find(candidate=>candidate[1]===id && candidate[1]!==entry.id);
+  if(item){
+    const checkpoint=freshExercise(run,entry);
+    if(checkpoint){
+      run.retry=withFocus(checkpoint);
+      const review=freshExercise(run,basicEntry(item)) || basicEntry(item,true);
+      return withFocus(review);
+    }
+  }
+  const checkpoint=freshExercise(run,entry);
+  return checkpoint ? withFocus(checkpoint) : withFocus({...entry, reviewing:true});
+
+}
+const view=document.querySelector('#view');
+let scope=[], position=0, answers={}, practice=null;
+const storageKey='math-ii-geometry-practice-v1';
+function saveProgress(screen,payload){
+  try {
+    localStorage.setItem(storageKey,JSON.stringify({screen,payload,scope,position,answers,practice},(_,value)=>{
+      if(items.includes(value)) return {topic:value[1]};
+      if(value instanceof Set) return {set:[...value]};
+      if(value instanceof Map) return {map:[...value]};
+      return value;
+    }));
+  } catch {}
+}
+function readProgress(){
+  try {
+    return JSON.parse(localStorage.getItem(storageKey),(_,value)=>{
+      if(value?.topic) return items.find(item=>item[1]===value.topic);
+      if(Array.isArray(value?.set)) return new Set(value.set);
+      if(Array.isArray(value?.map)) return new Map(value.map);
+      return value;
+    });
+  } catch { return null; }
+}
+function resume(saved){
+  ({scope,position,answers,practice}=saved);
+  if(saved.screen==='question') question();
+  if(saved.screen==='exercise') showExercise(saved.payload);
+  if(saved.screen==='step') showStepPractice(saved.payload);
+  if(saved.screen==='results') showResults();
+}
+function home(){
+  window.MathJax.typesetClear?.([view]);
+  const advancedChoices=advanced.map(([,title],index)=>'<li><button type="button" data-start-advanced="'+index+'">'+title+'</button></li>').join('');
+  const topicChoices=items.map(item=>'<li><button type="button" data-start-topic="'+item[1]+'">'+item[2]+'</button></li>').join('');
+  view.innerHTML='<section class="panel"><h2>診断から始める</h2><p>範囲を選び, 解き方が思いつくかを○×でチェックします. </p>'+
+    units.map((u,i)=>'<label><input type="checkbox" value="'+i+'" checked>'+u+'</label>').join('')+
+    '<div class="actions"><button id="start">チェックを始める</button></div>'+
+    '<details><summary>発展題から始める</summary><ul>'+advancedChoices+'</ul></details>'+
+    '<details><summary>項目を選んで１題解く</summary><ul>'+topicChoices+'</ul></details></section>';
+  const saved=readProgress();
+  if(saved && ['question','exercise','step','results'].includes(saved.screen)){
+    view.insertAdjacentHTML('afterbegin','<p><button id="resume">前回の続きから再開</button></p>');
+    view.querySelector('#resume').onclick=()=>resume(saved);
+  }
+  const checks=[...view.querySelectorAll('input[type="checkbox"]')];
+  const start=view.querySelector('#start');
+  for(const box of checks) box.onchange=()=>{start.disabled=!checks.some(c=>c.checked);};
+  start.onclick=()=>{scope=items.filter(item=>checks[item[0]].checked);position=0;answers={};question();};
+  for(const button of view.querySelectorAll('[data-start-advanced]')){
+    button.onclick=()=>{
+      const rule=challengeRules.find(candidate=>candidate.index===Number(button.dataset.startAdvanced));
+      scope=items;
+      practice=startPractice(scope,{});
+      practice.queue=[];
+      showExercise(advancedEntry(rule,true));
+    };
+  }
+  for(const button of view.querySelectorAll('[data-start-topic]')){
+    button.onclick=()=>{
+      const item=items.find(candidate=>candidate[1]===button.dataset.startTopic);
+      scope=[item];
+      practice=startPractice(scope,{});
+      practice.rules=[];
+      showExercise(nextEntry(practice));
+    };
+  }
+}
+function question(){
+  saveProgress('question');
+  const item=scope[position];
+  view.innerHTML='<section class="panel"><small>'+units[item[0]]+' ・ '+(position+1)+' / '+scope.length+'</small><progress aria-label="チェックの進み具合" value="'+(position+1)+'" max="'+scope.length+'"></progress><h2 tabindex="-1">'+item[3]+'</h2><div class="actions"><button id="yes">○ 思いつく</button><button class="secondary" id="no">× 思いつかない</button></div><div class="actions"><button class="secondary" id="back">戻る</button></div></section>';
+  const record=value=>{answers[item[1]]=value;position++;if(position===scope.length) beginPractice();else question();};
+  view.querySelector('#yes').onclick=()=>record(true);
+  view.querySelector('#no').onclick=()=>record(false);
+  view.querySelector('#back').onclick=()=>{if(position){position--;question();}else home();};
+  view.querySelector('h2').focus();
+}
+const retryHints = {
+  mid: [
+    '内分比 '+inline('m:n')+' は '+inline('\\mathrm{AP}:\\mathrm{PB}=m:n')+' の順で読む. 図に点を左から '+inline('\\mathrm{A}')+', '+inline('\\mathrm{P}')+', '+inline('\\mathrm{B}')+' と並べ, それぞれの区間に比を書こう. ',
+    '内分点の公式は '+inline('x='+frac('nx_1+mx_2','m+n'))+'. '+inline('\\mathrm{A}')+' の座標に '+inline('n')+', '+inline('\\mathrm{B}')+' の座標に '+inline('m')+' を掛ける. '+inline('y')+' 座標も同じ順で代入しよう. '],
+  perp: [
+    '傾きがどちらも定まる２直線は, '+inline('m_1m_2=-1')+' のとき垂直になる. 縦の直線に垂直なのは横の直線. ',
+    '点 '+inline('(x_0,y_0)')+' を通り傾きが '+inline('m')+' の直線は '+inline('y-y_0=m(x-x_0)')+'. 求めた傾きと指定された点を代入しよう. '],
+  dist: [
+    '距離公式に入れる直線は '+inline('ax+by+c=0')+' の形. 右辺を左辺に移してから, 定数項の符号を確かめよう. ',
+    '点 '+inline('(x_0,y_0)')+' と直線の距離は '+inline(frac('|ax_0+by_0+c|','\\sqrt{a^2+b^2}'))+'. 点の座標が入るのは分子だけ. '],
+  center: [
+    inline('x^2+px=\\left(x+'+frac('p',2)+'\\right)^2-\\left('+frac('p',2)+'\\right)^2')+' を使う. '+inline('y')+' の項も別に平方完成しよう. ',
+    inline('(x-a)^2+(y-b)^2=r^2')+' の中心は '+inline('(a,b)')+'. 括弧内の定数の符号を反転し, 右辺の平方根を半径にする. '],
+  tangent: [
+    '円の式を '+inline('(x-a)^2+(y-b)^2=r^2')+' と見て, 中心 '+inline('(a,b)')+' と半径 '+inline('r')+' を読み取ろう. ',
+    '中心から直線までの距離を '+inline('d')+' とおく. '+inline('d<r')+' なら２点で交わり, '+inline('d=r')+' なら接し, '+inline('d>r')+' なら交わらない. '],
+  locus: [
+    '動点を '+inline('\\mathrm{P}(x,y)')+' とおく. 等距離の条件は '+inline('\\mathrm{PA}^2=\\mathrm{PB}^2')+'. 各辺を座標の差の２乗の和で表そう. ',
+    '両辺を展開し, 共通の '+inline('x^2+y^2')+' を引く. 整理後の式から元の等距離条件に戻れるかも確認しよう. '],
+  region: [
+    '不等号を等号に置き換えた式が境界. 直線なら傾きと切片, 円なら中心と半径を確認しよう. ',
+    '境界上にない点を１つ代入する. 不等式を満たせばその点の側を塗り, 等号つきなら境界も含めよう. '],
+  'advanced-0': ['垂線の傾きは, 元の直線の傾きとの積が '+inline('-1')+' になるように選ぶ. ', '垂線と元の直線を連立し, 足の座標を求める. その点と指定の点に距離公式を使おう. '],
+  'advanced-1': ['平行な直線は '+inline('3x+4y=k')+' とおける. ', '点からの距離は絶対値で表す. 絶対値を外すときは正負の両方を考えよう. '],
+  'advanced-2': ['半径, 弦の半分, 中心から弦への距離でできる直角三角形に三平方の定理を使おう. ', '中心の '+inline('x')+' 座標を '+inline('a')+' とすると, 直線 '+inline('x=t')+' までの距離は '+inline('|t-a|')+'. 正負２通りを考えよう. '],
+  'advanced-3': ['中心は２点を結ぶ線分の垂直二等分線上にある. ', '中心から通過点までの距離と, 中心から接線までの距離はどちらも半径. この２つを等しい式で結ぼう. '],
+  'advanced-4': ['距離は非負なので, 距離の比の等式は両辺を２乗できる. ', '整理した式の '+inline('x')+' と '+inline('y')+' の項をそれぞれ平方完成しよう. '],
+  'advanced-5': ['直線 '+inline('3x+4y=k')+' を考えると, '+inline('k')+' が求めたい値そのものになる. ', '中心から直線までの距離が半径以下になるように '+inline('k')+' の範囲を求める. 範囲の両端では直線が円に接する. '],
+  'fusion-0': ['軸上の点から, ある点とその対称点までの距離は等しい. ', '対称点からもう一方の定点までを一直線で結び, その線分が軸と交わる点を内分比で求めよう. '],
+  'fusion-1': ['放物線上の点を '+inline('\\mathrm{P}(x,'+frac('x^2',2)+')')+' とおき, 距離の２乗を座標の差で表そう. ', inline('t=x^2')+' とおき, '+inline('t\\geqq 0')+' の範囲で平方完成した式の最小値を調べよう. '],
+  'fusion-2': ['半弦の長さを '+inline('l')+', 中心からの距離を '+inline('d')+' とすると '+inline('l^2+d^2=r^2')+' が成り立つ. ', '直線を '+inline('kx-y=0')+' と書いて距離公式を使う. 両辺が非負であることを確認してから２乗しよう. ']
+};
+function exerciseHint(entry) {
+  const focus=entry.focus;
+  if(focus?.hint) return focus.hint;
+  const firstHint=entry.problem[5]?.firstHint;
+  if(firstHint && (!focus || focus.from!==entry.id || focus.outcome==='first')) return firstHint;
+  if(!focus) return guideFor(entry)[0];
+  const hints=retryHints[entry.id];
+  if(focus.from!==entry.id || focus.outcome==='first') return hints[0];
+  if(focus.outcome==='method') return hints[1];
+  return hints[0]+' '+hints[1];
+}
+function reviewFocus(entry) {
+  if(!entry.focus) return '';
+  const {outcome,label}=entry.focus;
+  const problem=entry.problem;
+  const detail=problem[5]?.review?.[outcome];
+  const guidance=detail || (
+    outcome==='first' || outcome==='method' ? exerciseHint(entry) :
+    outcome==='calculation' ? '途中式の最初と最後だけでなく, 代入した直後の行を自分の式と照らし合わせよう. ' :
+    outcome==='helped' ? '前のヒントで使った考え方を, 今回の数値に当てはめてみよう. ' :
+    outcome==='unsure' ? '方針と途中式を順に見て, 自分の答案と初めて違ったところを探そう. ' : ''
+  );
+  const worked=problem[5]?.explanation;
+  const step=outcome==='method'&&!detail ? (
+    Array.isArray(worked) ? worked.slice(1).map(([heading,body])=>'<p><strong>'+heading+'</strong></p><div class="equation">'+body+'</div>').join('') :
+    '<ol>'+problem[3].map(line=>'<li>'+line+'</li>').join('')+'</ol>'
+  ) : '';
+  return '<section><h3>前の問題でつまずいたところ</h3>'+(label?'<p>選んだ項目「'+label+'」</p>':'')+
+    (guidance?'<div class="equation">'+guidance+'</div>':'')+step+'</section>';
+}
+function solutionBody(problem) {
+  const worked=problem[5];
+  if(worked?.explanation){
+    return worked.explanation.map(([heading,body],i)=>'<section><h3>'+(i+1)+'. '+heading+'</h3><div class="equation">'+body+'</div></section>').join('')+
+      '<h3>答え</h3><div class="answer">'+worked.answer+'</div>';
+  }
+  return '<h3>方針</h3><p>'+problem[2]+'</p><h3>途中式・判断の流れ</h3><ol>'+
+    problem[3].map(step=>'<li>'+step+'</li>').join('')+'</ol><h3>答え</h3><div class="answer">'+problem[1]+'</div>';
+}
+function beginPractice(){
+  practice=startPractice(scope,answers);
+  showExercise(nextEntry(practice));
+}
+function progressSummary(run) {
+  const names=entries=>entries.map(item=>item[2]).join(' / ');
+  const proven=run.scope.filter(item=>run.solved.has(item[1]));
+  const pending=run.scope.filter(item=>run.assessed.has(item[1])&&!run.solved.has(item[1]));
+  const unchecked=run.scope.filter(item=>!run.assessed.has(item[1]));
+  return '<div class="progress-summary"><p><strong>自力で解けた項目</strong> '+(names(proven)||'今回の確認ではなし')+'</p>'+
+    (pending.length?'<p><strong>次に復習する項目</strong> '+names(pending)+'</p>':'')+
+    (unchecked.length?'<p><strong>今回まだ確認していない項目</strong> '+names(unchecked)+'</p>':'')+'</div>';
+}
+function continuationOptions(run) {
+  const pending=run.scope.filter(item=>!run.solved.has(item[1]));
+  const paths=run.rules.filter(rule=>!run.used.has('advanced-'+rule.index)).map(rule=>({
+    title:advanced[rule.index][1],
+    needs:pending.filter(item=>rule.needs.includes(item[1]))
+  })).filter(path=>path.needs.length);
+  return {pending,paths};
+}
+function continueTopic(run, item) {
+  run.queue=[];
+  run.retry=null;
+  run.recovered.delete(item[1]);
+  const seed=basicEntry(item);
+  const seen=run.tried.get(item[1]);
+  if(!seen?.has(seed.problem[0])) return seed;
+  return freshExercise(run,seed);
+}
+function showResults(){
+  saveProgress('results');
+  const {pending,paths}=continuationOptions(practice);
+  const completed=practice.continueFusion && practice.fusion===fusionProblems.length;
+  const choices=pending.map(item=>'<li><button type="button" data-topic="'+item[1]+'">'+item[2]+'を１題解く</button></li>').join('');
+  const requirements=paths.map(path=>'<li><strong>'+path.title+'</strong>までに確認する項目　'+path.needs.map(item=>item[2]).join(' / ')+'</li>').join('');
+  view.innerHTML='<section class="panel"><h2 tabindex="-1">'+(completed?'チャレンジ完了':'今回の結果')+
+    '</h2><p>答え合わせまで終えた問題は '+practice.count+' 問です. </p>'+progressSummary(practice)+
+    (choices?'<h3>続けて練習する</h3><ul>'+choices+'</ul>':'')+
+    (requirements?'<h3>発展題に進むには</h3><ul>'+requirements+'</ul>':'')+
+    '<p id="continuation-note" role="status"></p><button id="restart">範囲選択に戻る</button></section>';
+  for(const button of view.querySelectorAll('[data-topic]')){
+    button.onclick=()=>{
+      const item=pending.find(candidate=>candidate[1]===button.dataset.topic);
+      const entry=continueTopic(practice,item);
+      if(entry) showExercise(entry);
+      else {
+        button.disabled=true;
+        view.querySelector('#continuation-note').textContent='この項目は, 今回出せる別の問題を使い切りました. ';
+      }
+    };
+  }
+  view.querySelector('#restart').onclick=home;
+  view.querySelector('h2').focus();
+}
+const alternativeMethods = {
+  mid: ['座標の増分', '線分の全長のうち, '+inline('\\mathrm{A}')+' から '+inline('\\mathrm{P}')+' までの割合を求めよう. ',
+    'A から '+inline('\\mathrm{B}')+' までの座標の増分のうち, '+inline('\\mathrm{A}')+' から '+inline('\\mathrm{P}')+' までは '+inline(frac('m','m+n'))+' 倍. よって '+display('x=x_1+'+frac('m','m+n')+'(x_2-x_1),\\quad y=y_1+'+frac('m','m+n')+'(y_2-y_1)')+'となる. 与えられた比と座標を入れれば, 内分点を求められる. '],
+  perp: ['内積', '２直線の方向ベクトルを考え, 内積が０になる条件を使おう. ',
+    '傾きが '+inline('m')+' の直線の方向は '+inline('(1,m)')+'. 求める直線の方向を '+inline('(1,k)')+' とすると, 内積が０より '+inline('1+mk=0')+' だから '+inline('k='+frac('-1','m'))+'. 指定された点を通る直線の式を作る. もとの直線が縦なら方向を '+inline('(0,1)')+' とし, 内積が０となる横向きの方向を使う. '],
+  dist: ['垂線と交点', '指定された点を通る垂線を考えよう. ',
+    '直線を '+inline('ax+by+c=0')+', 点を '+inline('(x_0,y_0)')+' とする. 垂線上の点は '+inline('(x_0+at,y_0+bt)')+' と書ける. 元の直線に代入して '+display('t=-'+frac('ax_0+by_0+c','a^2+b^2'))+'を求める. 点から交点までの距離は '+inline('|t|\\sqrt{a^2+b^2}')+'. '],
+  center: ['切り口', '円上の２点を同じ高さで取ったとき, その中点の座標を考えよう. ',
+    inline('x^2+y^2+px+qy+c=0')+' を '+inline('x')+' の２次方程式と見る. 同じ高さでの２つの解の和は '+inline('-p')+' なので, 中心の '+inline('x')+' 座標は '+inline(frac('-p',2))+'. 同様に中心の '+inline('y')+' 座標は '+inline(frac('-q',2))+'. 中心を展開形の左辺に代入した値の符号を反転すると, 半径の２乗 '+inline(frac('p^2+q^2',4)+'-c')+' が得られる. '],
+  locus: ['垂直二等分線', '２点から等距離にある点は, どの直線上に並ぶだろう？',
+    '２点を結ぶ線分の垂直二等分線を求める. 線分が横向きなら中点を通る縦の直線. この問題で線分が傾いている場合, その傾きは '+inline('1')+' だから, 中点を通り傾き '+inline('-1')+' の直線が軌跡. '],
+  region: ['境界と試しの点', '等号の図を描き, 境界にない点を一つ選ぼう. ',
+    '直線の場合は, 式の左辺と右辺の差の符号を原点で調べ, 原点を含む側を選ぶ. 今回は原点で不等式が成立する. 円の場合は中心を代入すると不等式が成立しないので外側を選ぶ. 等号つきの直線は含め, 厳密な不等号の円周は除く. '],
+  'advanced-0': ['二次関数の最小値', '直線上の点の座標を一文字で表し, 距離の２乗を式にしよう. ',
+    '指定された点を '+inline('(a,b)')+', 直線を '+inline('3x+4y=c')+' とする. 距離の２乗は '+display('(x-a)^2+\\left('+frac('c-3x',4)+'-b\\right)^2')+'となる. 平方完成して最小となる '+inline('x='+frac('16a+3c-12b',25))+' を得る. 直線の式から '+inline('y')+' を求め, 距離を計算する. '],
+  'advanced-1': ['２本の位置関係', '原点を通る平行線から, 垂直方向に同じ距離だけ離れた２本を考えよう. ',
+    '法線方向 '+inline('(3,4)')+' の長さは '+inline('5')+'. 原点からこの方向に距離 '+inline('h')+' だけ進んだ点と, 反対に進んだ点を通る直線は '+inline('3x+4y=\\pm5h')+'. 指定点の '+inline('3x+4y')+' は正なので正側が近く, その距離は '+inline(frac('|3x+4y-5h|',5))+'. '],
+  'advanced-2': ['交点の座標', '縦の直線の式を円に代入し, ２つの交点の高さの差を出そう. ',
+    '中心を '+inline('(a,b)')+', 半径を '+inline('5k')+' とする. '+inline('x=t')+' を代入すると交点の高さは '+inline('b\\pm\\sqrt{25k^2-(t-a)^2}')+'. 差が '+inline('8k')+' なので, 根号部分は '+inline('4k')+'. ２乗して '+inline('(t-a)^2=9k^2')+', よって '+inline('t=a\\pm3k')+'. '],
+  'advanced-3': ['接点と通過点', '中心の高さを先に求めると, 接点の座標も分かる. ',
+    '中心の高さは２点の高さの中間の '+inline('b')+'. 接点は '+inline('(a+2k,b)')+' で, 通過点 '+inline('(a,b+k)')+' と接点は中心から等距離. この２点の垂直二等分線の傾きは '+inline('2')+' で, 中点 '+inline('(a+k,b+'+frac('k',2)+')')+' を通る. '+inline('y=b')+' と連立して中心の横座標 '+inline('a+'+frac('3k',4))+' を得る. 半径は '+inline(frac('5k',4))+'. '],
+  'advanced-4': ['内分点と外分点', '線分 '+inline('\\mathrm{AB}')+' を 2:1 に内分する点と外分する点に注目しよう. ',
+    '内分点 '+inline('\\mathrm{I}')+' は '+inline('(2k,0)')+', 外分点 '+inline('\\mathrm{E}')+' は '+inline('(6k,0)')+'. 軸上の解は '+inline('\\mathrm{I}')+' と E. 軸外で条件を満たすなら角の二等分線の定理とその逆から '+inline('\\mathrm{PI}')+', '+inline('\\mathrm{PE}')+' は内角と外角の二等分線で, 直交する. 逆に直径 '+inline('\\mathrm{IE}')+' の円周上の軸外の点では, '+inline('\\mathrm{I}')+' に向かう線と '+inline('\\mathrm{E}')+' に向かう線が直交する. 角の二等分線の関係は, ベクトルの内積を取っても確かめられる. 実際 '+inline('(x-2k)(x-6k)+y^2=0')+' を展開すると距離比の条件を２乗した式と一致する. よって中心 '+inline('(4k,0)')+', 半径 '+inline('2k')+' の円. '],
+  'advanced-5': ['コーシー・シュワルツの不等式', '中心からのずれを使い, 係数 3, 4 とずれの２乗和を結びつけよう. ',
+    inline('u=x-a,\\ v=y-b')+' とおくと '+display('|3u+4v|\\leqq 5\\sqrt{u^2+v^2}\\leqq 5r')+'となる. 等号は '+inline('(u,v)=\\pm\\left('+frac('3r',5)+','+frac('4r',5)+'\\right)')+' で達成. 中心の値 '+inline('3a+4b')+' にそれぞれ '+inline('\\pm 5r')+' を加え, 等号を達成する点を中心からのずれで求める. '],
+  'fusion-0': ['２次元ベクトルの三角不等式', '２つの距離を, どちらも縦成分が正のベクトルの長さとして書こう. ',
+    '軸上の点の横座標を '+inline('x')+' とする. ２つの距離は '+inline('(x,a)')+' と '+inline('(3b-x,2a)')+' の長さ. 和はそのベクトル和 '+inline('(3b,3a)')+' の長さ以上. 等号は両者が同じ向きで, 縦成分の比が '+inline('1:2')+' だから '+inline('3b-x=2x')+', すなわち '+inline('x=b')+' のとき. '],
+  'fusion-1': ['放物線の式を使って整理', '放物線上では x の２乗を y の式に置き換えられる. ',
+    inline('x^2=2y')+' を使うと, 中心の高さが '+inline('h')+' のとき距離の２乗は '+display('x^2+(y-h)^2=2y+(y-h)^2=(y-h+1)^2+2h-1')+'となる. '+inline('y=h-1')+' は非負なので達成でき, '+inline('x=\\pm\\sqrt{2(h-1)}')+'. '],
+  'fusion-2': ['交点の座標と判別式', '直線を円に代入し, 交点の横座標の差を判別式で表そう. ',
+    '半径と中心の横座標を '+inline('a')+' とすると, 交点の横座標の方程式は '+inline('(1+k^2)x^2-2ax=0')+'. ２解の差は '+inline(frac('2a','1+k^2'))+' で, 弦の長さはそれを '+inline('\\sqrt{1+k^2}')+' 倍したもの. 条件は '+inline(frac('2a','\\sqrt{1+k^2}')+'\\geqq'+frac('8a',5))+'. 整理すると '+inline('16k^2\\leqq9')+' となる. ']
+};
+function exerciseHeading(entry, run) {
+  if(entry.rule) return entry.verifiedPractice ? '発展題の確認問題' : entry.reviewing ? '発展題の解き直し' : '発展題';
+  if(entry.verifiedPractice) return '確認問題';
+  if(entry.reviewing) return '復習・解き直し';
+  if(entry.fusion) return 'チャレンジ '+run.fusion+'問目';
+  return '第'+(run.count+1)+'問';
+}
+const stepQuestions={
+  mid:[
+    ['線分 '+inline('\\mathrm{AB}')+' を '+inline('2:3')+' に内分する点を '+inline('\\mathrm{P}')+' とする. どちらの区間が長い？', [inline('\\mathrm{PB}'),inline('\\mathrm{AP}')], '比の前の数が '+inline('\\mathrm{AP}')+', 後ろの数が '+inline('\\mathrm{PB}')+' に対応する. '],
+    [inline('\\mathrm{A}(1,0),\\ \\mathrm{B}(6,0)')+' を '+inline('2:3')+' に内分する点の '+inline('x')+' 座標は？', ['3','4','5'], '左の点から全体の '+inline(frac(2,5))+' だけ進むので '+inline('1+5\\cdot'+frac(2,5)+'=3')+'. ']],
+  perp:[
+    ['傾きが '+inline('2')+' の直線に垂直な直線の傾きは？', [inline('-'+frac(1,2)),inline('-2'),inline(frac(1,2))], '傾きの積が '+inline('-1')+' になる数を選ぶ. '],
+    [inline('(2,3)')+' を通り, 傾きが '+inline('-2')+' の直線は？', [inline('y-3=-2(x-2)'),inline('y-2=-2(x-3)'),inline('y+3=-2(x+2)')], '指定された点を代入すると両辺が０になる. ']],
+  dist:[
+    [inline('2x+y=5')+' を距離の公式に使う形に直すと？', [inline('2x+y-5=0'),inline('2x+y+5=0')], '両辺から '+inline('5')+' を引く. '],
+    ['点 '+inline('(2,1)')+' と直線 '+inline('3x+4y-8=0')+' の距離を求めるとき, 公式の分子は？', [inline('|3\\cdot2+4\\cdot1-8|'),inline('|3\\cdot1+4\\cdot2-8|'),inline('|3\\cdot2+4\\cdot1+8|')], '点の座標を '+inline('x,y')+' の順に代入し, 結果の絶対値を取る. ']],
+  center:[
+    [inline('x^2-6x')+' を平方完成すると？', [inline('(x-3)^2-9'),inline('(x-3)^2+9'),inline('(x-6)^2-36')], '係数 '+inline('-6')+' の半分を括弧に入れ, 展開で増える '+inline('9')+' を引く. '],
+    [inline('(x-2)^2+(y+3)^2=16')+' の中心と半径は？', [inline('(2,-3),\\quad 4'),inline('(-2,3),\\quad 4'),inline('(2,-3),\\quad 16')], '括弧が０になる座標が中心. 半径は右辺の正の平方根. ']],
+  tangent:[
+    ['距離で調べるとき, 半径と比べるのはどの距離？', ['円の中心と直線の距離','原点と直線の距離','円の中心と原点の距離'], '中心から直線に下ろした垂線の長さで, 直線が円に届くかを調べる. '],
+    ['中心から直線までの距離が半径より短いとき, 共有点は何個？', ['２個','１個','０個'], '直線は円の内部を通るので, 円周を入るところと出るところで横切る. ']],
+  locus:[
+    [inline('\\mathrm{A}(1,2),\\ \\mathrm{P}(x,y)')+' に対し '+inline('\\mathrm{PA}^2')+' は？', [inline('(x-1)^2+(y-2)^2'),inline('(x-2)^2+(y-1)^2'),inline('(x-1)+(y-2)')], '横と縦の座標の差をそれぞれ２乗して足す. '],
+    [inline('x^2-2x+y^2=x^2+4x+6+y^2')+' を整理すると？', [inline('x=-1'),inline('x=1'),inline('x=-3')], '両辺から '+inline('x^2+y^2')+' を引くと '+inline('-2x=4x+6')+'. ']],
+  region:[
+    [inline('y\\geqq 2x+1')+' が表す領域の境界は？', [inline('y=2x+1'),inline('y=2x'),inline('x=1')], '等号が成り立つ点を集める. '],
+    [inline('y\\leqq 2x+3')+' の領域は原点を含む？', ['含む','含まない'], '原点を代入した '+inline('0\\leqq3')+' は成り立つ. ']]
+};
+function stepFor(entry,outcome){
+  if(outcome==='discriminant'){
+    const D=pick([-7,0,5]), index=D<0?0:D===0?1:2;
+    return ['円の式に斜めの直線の式を代入したところ, ２次方程式の判別式が '+inline('D='+D)+' になった. 共有点は何個？',
+      ['０個','１個','２個'], '代入で得られた方程式の実数解１つに対して, 直線上の点が１つ決まる. '+inline('D<0')+' なら０個, '+inline('D=0')+' なら１個, '+inline('D>0')+' なら２個. ',index];
+  }
+  if((outcome!=='first'&&outcome!=='method') || !entry.source || entry.alternate) return null;
+  return stepQuestions[entry.id]?.[outcome==='first'?0:1];
+}
+function showStepPractice(state){
+  const {step,retry,selected}=state;
+  const [prompt,choices,reason,correct=0]=step;
+  const revealed=Number.isInteger(selected);
+  saveProgress('step',state);
+  view.innerHTML='<section class="panel"><h2 tabindex="-1">一手だけ確認</h2><p>'+prompt+'</p>'+
+    (revealed?'<p role="status">'+(selected===correct?'正解. ':'答えは '+choices[correct]+'. ')+reason+'</p><button id="retry-full">新しい確認問題へ</button>':
+      '<div class="actions">'+choices.map((choice,i)=>'<button type="button" data-choice="'+i+'">'+choice+'</button>').join('')+'</div>')+'</section>';
+  for(const button of view.querySelectorAll('[data-choice]')){
+    button.onclick=()=>showStepPractice({...state,selected:Number(button.dataset.choice)});
+  }
+  if(revealed) view.querySelector('#retry-full').onclick=()=>showExercise(retry);
+  typeset(view);
+  view.querySelector('h2').focus();
+}
+function showExercise(entry){
+  window.MathJax.typesetClear?.([view]);
+  if(!entry){
+    showResults();
+    return;
+  }
+  saveProgress('exercise',entry);
+  practice.used.add(entry.id);
+  const problem=entry.problem;
+  if(!practice.tried.has(entry.id)) practice.tried.set(entry.id,new Set());
+  practice.tried.get(entry.id).add(problem[0]);
+  const [,first,method]=guideFor(entry);
+  const hint=exerciseHint(entry);
+  const alternate=problem[5]?.alternate
+    ? ['代入',problem[5].alternateHint,problem[5].alternate] : alternativeMethods[entry.id];
+  const optionalSolution=alternate
+    ? '<details class="optional-solution"><summary>参考として別解を見る</summary><p><strong>'+alternate[0]+'</strong></p><div class="equation">'+alternate[2]+'</div></details>'
+    : '';
+  const transition=entry.rule && !entry.direct && !entry.reviewing ?
+    '<p>次は, 確認した基本を組み合わせて解く問題です. </p>' : '';
+  view.innerHTML='<article><h2 tabindex="-1">'+exerciseHeading(entry,practice)+'</h2>'+transition+'<p>'+problem[0]+'</p><details id="hint"><summary>最初の一手を見る</summary><p>'+hint+'</p></details><details id="solution"><summary>答えと解説</summary><div class="solution">'+reviewFocus(entry)+problem[4]+solutionBody(problem)+optionalSolution+'</div></details>'+
+    '<fieldset id="assessment" hidden><legend>答えを見る前にどこまでできた？ 詰まったら, 最初に止まったところを選ぼう</legend>'+
+    '<label><input type="radio" name="outcome" value="solved"> ヒントなしで解き, 自分の解き方で答えが合った</label>'+
+    '<label><input type="radio" name="outcome" value="helped"> ヒントを見たあと, 自分で解いて答えまで出せた</label>'+
+    '<label><input type="radio" name="outcome" value="first"> '+first+'</label>'+
+    '<label><input type="radio" name="outcome" value="method"> '+method+'</label>'+
+    (entry.id==='tangent'&&!entry.alternate?'<label><input type="radio" name="outcome" value="discriminant"> 代入したあとの判別式から, 共有点の個数を判断できなかった</label>':'')+
+    '<label><input type="radio" name="outcome" value="calculation"> 方針は決まったが, 途中の計算や整理で止まった</label>'+
+    '<label><input type="radio" name="outcome" value="unsure"> どこで止まったか, まだ分からない</label>'+
+    '<div class="actions"><button id="advance" disabled>チェックして次へ</button></div></fieldset><p><button id="finish">ここで終わる</button></p></article>';
+  view.querySelector('#finish').onclick=()=>{practice.continueFusion=false;showExercise(null);};
+  const details=view.querySelector('#solution');
+  const assessment=view.querySelector('#assessment');
+  details.ontoggle=()=>{if(details.open) assessment.hidden=false;};
+  const advance=view.querySelector('#advance');
+  assessment.onchange=()=>{advance.disabled=!assessment.querySelector('input:checked');};
+  advance.onclick=()=>{
+    const outcome=assessment.querySelector('input:checked').value;
+    practice.count++;
+    if(entry.source) practice.assessed.add(entry.id);
+    let next=null;
+    if(outcome==='solved'){
+      if(entry.rule && (!entry.reviewing || entry.verifiedPractice)) practice.passedAdvanced=true;
+      else if(!entry.rule && !entry.fusion && (!entry.reviewing || entry.verifiedPractice)) practice.solved.add(entry.id);
+      if(practice.retry){
+        next={...practice.retry,reviewing:true};
+        practice.retry=null;
+      }
+    }else{
+      practice.solved.delete(entry.id);
+      const step=stepFor(entry,outcome);
+      if(step && !practice.recovered.has(entry.id) && !practice.retry){
+        const fresh=freshExercise(practice,entry);
+        const retry=fresh && {...fresh,focus:{outcome:outcome==='discriminant'?'method':outcome,from:entry.id,label:outcome==='discriminant'?'判別式の符号と共有点の個数の対応':outcome==='first'?first:method,hint:outcome==='discriminant'?'直線の式を円に代入し, ２次方程式の判別式の符号と実数解の個数を対応させよう. ':null}};
+        if(retry){
+          practice.recovered.add(entry.id);
+          const [prompt,choices,reason,correct=0]=step;
+          const offset=Math.floor(Math.random()*choices.length);
+          const rotated=choices.slice(offset).concat(choices.slice(0,offset));
+          showStepPractice({step:[prompt,rotated,reason,(correct-offset+choices.length)%choices.length],retry});
+          return;
+        }
+      }
+      if(!practice.retry) next=recoveryEntry(practice,entry,outcome,scope);
+      if(!next){
+        practice.retry=null;
+        if(entry.fusion) practice.continueFusion=false;
+      }
+    }
+    showExercise(next || nextEntry(practice));
+  };
+  typeset(view);
+  view.querySelector('h2').focus();
+}
+home();
+</script></html>
