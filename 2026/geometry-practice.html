@@ -32,6 +32,32 @@ fieldset { margin: 1em 0; min-inline-size: 0; }
 .diagram svg { display: block; width: 100%; height: auto; }
 .equation { overflow-x: auto; }
 </style>
+<script>
+document.addEventListener('DOMContentLoaded', () => {
+  const renderHome = home;
+  home = function () {
+    renderHome();
+    const resumeButton = document.querySelector('#resume');
+    if (!resumeButton) return;
+    const reset = document.createElement('button');
+    reset.type = 'button';
+    reset.textContent = '保存した進捗をリセット';
+    reset.addEventListener('click', () => {
+      if (!window.confirm('このブラウザに保存した演習の進捗を消しますか？')) return;
+      try {
+        localStorage.removeItem(storageKey);
+      } catch {
+        window.alert('進捗を消せませんでした. ');
+        return;
+      }
+      home();
+      document.querySelector('#start')?.focus();
+    });
+    resumeButton.after(document.createTextNode(' '), reset);
+  };
+  home();
+});
+</script>
 <nav aria-label="授業補足"><a href="./">2026年度の授業補足に戻る</a></nav>
 <main><h1>数学Ⅱ / 図形と方程式</h1><div id="view"></div></main>
 <script>
