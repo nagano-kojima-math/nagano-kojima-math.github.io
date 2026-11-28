@@ -34,6 +34,11 @@ fieldset { margin: 1em 0; min-inline-size: 0; }
 </style>
 <script>
 document.addEventListener('DOMContentLoaded', () => {
+  const renderStep = showStepPractice;
+  showStepPractice = function (state) {
+    const [prompt, choices, , correct] = state.step;
+    renderStep({...state, step:[prompt, choices, '', correct]});
+  };
   const renderHome = home;
   home = function () {
     renderHome();
