@@ -43,7 +43,7 @@ const shift = (v,k) => k ? '(' + v + ' − ' + k + ')²' : v + '²';
 const sum = (s,k) => s + (k < 0 ? ' − ' + -k : ' + ' + k);
 const axisGlyphs = {"x": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4KPCEtLSBUaGlzIGZpbGUgd2FzIGdlbmVyYXRlZCBieSBkdmlzdmdtIDMuMi4yIC0tPgo8c3ZnIHZlcnNpb249JzEuMScgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUuNjkzOTMycHQnIGhlaWdodD0nNC4yODk0NjhwdCcgdmlld0JveD0nLTcyLjAwMDAwNCAtNzIuMDAwMDE2IDUuNjkzOTMyIDQuMjg5NDY4Jz4KPGRlZnM+CjxwYXRoIGlkPSdnMC0xMjAnIGQ9J00zLjMyNzUyMi0zLjAwODcxN0MzLjM4NzI5OC0zLjI2Nzc0NiAzLjYxNjQzOC00LjE4NDMwOSA0LjMxMzgyMy00LjE4NDMwOUM0LjM2MzYzNi00LjE4NDMwOSA0LjYwMjc0LTQuMTg0MzA5IDQuODExOTU1LTQuMDU0Nzk1QzQuNTMzMDAxLTQuMDA0OTgxIDQuMzMzNzQ4LTMuNzU1OTE1IDQuMzMzNzQ4LTMuNTE2ODEyQzQuMzMzNzQ4LTMuMzU3NDEgNC40NDMzMzctMy4xNjgxMiA0LjcxMjMyOS0zLjE2ODEyQzQuOTMxNTA3LTMuMTY4MTIgNS4yNTAzMTEtMy4zNDc0NDcgNS4yNTAzMTEtMy43NDU5NTNDNS4yNTAzMTEtNC4yNjQwMSA0LjY2MjUxNi00LjQwMzQ4NyA0LjMyMzc4Ni00LjQwMzQ4N0MzLjc0NTk1My00LjQwMzQ4NyAzLjM5NzI2LTMuODc1NDY3IDMuMjc3NzA5LTMuNjQ2MzI2QzMuMDI4NjQzLTQuMzAzODYxIDIuNDkwNjYtNC40MDM0ODcgMi4yMDE3NDMtNC40MDM0ODdDMS4xNjU2MjktNC40MDM0ODcgLjU5Nzc1OC0zLjExODMwNiAuNTk3NzU4LTIuODY5MjRDLjU5Nzc1OC0yLjc2OTYxNCAuNjk3Mzg1LTIuNzY5NjE0IC43MTczMS0yLjc2OTYxNEMuNzk3MDExLTIuNzY5NjE0IC44MjY4OTktMi43ODk1MzkgLjg0NjgyNC0yLjg3OTIwM0MxLjE4NTU1NC0zLjkzNTI0MyAxLjg0MzA4OC00LjE4NDMwOSAyLjE4MTgxOC00LjE4NDMwOUMyLjM3MTEwOC00LjE4NDMwOSAyLjcxOTgwMS00LjA5NDY0NSAyLjcxOTgwMS0zLjUxNjgxMkMyLjcxOTgwMS0zLjIwNzk3IDIuNTUwNDM2LTIuNTQwNDczIDIuMTgxODE4LTEuMTQ1NzA0QzIuMDIyNDE2LS41MjgwMiAxLjY3MzcyNC0uMTA5NTg5IDEuMjM1MzY3LS4xMDk1ODlDMS4xNzU1OTItLjEwOTU4OSAuOTQ2NDUxLS4xMDk1ODkgLjczNzIzNS0uMjM5MTAzQy45ODYzMDEtLjI4ODkxNyAxLjIwNTQ3OS0uNDk4MTMyIDEuMjA1NDc5LS43NzcwODZDMS4yMDU0NzktMS4wNDYwNzcgLjk4NjMwMS0xLjEyNTc3OCAuODM2ODYyLTEuMTI1Nzc4Qy41Mzc5ODMtMS4xMjU3NzggLjI4ODkxNy0uODY2NzUgLjI4ODkxNy0uNTQ3OTQ1Qy4yODg5MTctLjA4OTY2NCAuNzg3MDQ5IC4xMDk1ODkgMS4yMjU0MDUgLjEwOTU4OUMxLjg4MjkzOSAuMTA5NTg5IDIuMjQxNTk0LS41ODc3OTYgMi4yNzE0ODItLjY0NzU3MkMyLjM5MTAzNC0uMjc4OTU0IDIuNzQ5Njg5IC4xMDk1ODkgMy4zNDc0NDcgLjEwOTU4OUM0LjM3MzU5OSAuMTA5NTg5IDQuOTQxNDY5LTEuMTc1NTkyIDQuOTQxNDY5LTEuNDI0NjU4QzQuOTQxNDY5LTEuNTI0Mjg0IDQuODUxODA2LTEuNTI0Mjg0IDQuODIxOTE4LTEuNTI0Mjg0QzQuNzMyMjU0LTEuNTI0Mjg0IDQuNzEyMzI5LTEuNDg0NDMzIDQuNjkyNDAzLTEuNDE0Njk1QzQuMzYzNjM2LS4zNDg2OTIgMy42ODYxNzctLjEwOTU4OSAzLjM2NzM3Mi0uMTA5NTg5QzIuOTc4ODI5LS4xMDk1ODkgMi44MTk0MjctLjQyODM5NCAyLjgxOTQyNy0uNzY3MTIzQzIuODE5NDI3LS45ODYzMDEgMi44NzkyMDMtMS4yMDU0NzkgMi45ODg3OTItMS42NDM4MzZMMy4zMjc1MjItMy4wMDg3MTdaJy8+CjwvZGVmcz4KPGcgaWQ9J3BhZ2UxJz4KPHVzZSB4PSctNzIuMDAwMDA0JyB5PSctNjcuNzEwNTQ4JyB4bGluazpocmVmPScjZzAtMTIwJy8+CjwvZz4KPC9zdmc+", "y": "PD94bWwgdmVyc2lvbj0nMS4wJyBlbmNvZGluZz0nVVRGLTgnPz4KPCEtLSBUaGlzIGZpbGUgd2FzIGdlbmVyYXRlZCBieSBkdmlzdmdtIDMuMi4yIC0tPgo8c3ZnIHZlcnNpb249JzEuMScgeG1sbnM9J2h0dHA6Ly93d3cudzMub3JnLzIwMDAvc3ZnJyB4bWxuczp4bGluaz0naHR0cDovL3d3dy53My5vcmcvMTk5OS94bGluaycgd2lkdGg9JzUuMjQxOTU1cHQnIGhlaWdodD0nNi4yMjY2NXB0JyB2aWV3Qm94PSctNzIuMDAwMDA0IC03Mi4wMDAwMTYgNS4yNDE5NTUgNi4yMjY2NSc+CjxkZWZzPgo8cGF0aCBpZD0nZzAtMTIxJyBkPSdNNC44NDE4NDMtMy43OTU3NjZDNC44ODE2OTQtMy45MzUyNDMgNC44ODE2OTQtMy45NTUxNjggNC44ODE2OTQtNC4wMjQ5MDdDNC44ODE2OTQtNC4yMDQyMzQgNC43NDIyMTctNC4yOTM4OTggNC41OTI3NzctNC4yOTM4OThDNC40OTMxNTEtNC4yOTM4OTggNC4zMzM3NDgtNC4yMzQxMjIgNC4yNDQwODUtNC4wODQ2ODJDNC4yMjQxNTktNC4wMzQ4NjkgNC4xNDQ0NTgtMy43MjYwMjcgNC4xMDQ2MDgtMy41NDY3QzQuMDM0ODY5LTMuMjg3NjcxIDMuOTY1MTMxLTMuMDE4NjggMy45MDUzNTUtMi43NDk2ODlMMy40NTcwMzYtLjk1NjQxM0MzLjQxNzE4Ni0uODA2OTc0IDIuOTg4NzkyLS4xMDk1ODkgMi4zMzEyNTgtLjEwOTU4OUMxLjgyMzE2My0uMTA5NTg5IDEuNzEzNTc0LS41NDc5NDUgMS43MTM1NzQtLjkxNjU2M0MxLjcxMzU3NC0xLjM3NDg0NCAxLjg4MjkzOS0xLjk5MjUyOCAyLjIyMTY2OS0yLjg2OTI0QzIuMzgxMDcxLTMuMjc3NzA5IDIuNDIwOTIyLTMuMzg3Mjk4IDIuNDIwOTIyLTMuNTg2NTVDMi40MjA5MjItNC4wMzQ4NjkgMi4xMDIxMTctNC40MDM0ODcgMS42MDM5ODUtNC40MDM0ODdDLjY1NzUzNC00LjQwMzQ4NyAuMjg4OTE3LTIuOTU4OTA0IC4yODg5MTctMi44NjkyNEMuMjg4OTE3LTIuNzY5NjE0IC4zODg1NDMtMi43Njk2MTQgLjQwODQ2OC0yLjc2OTYxNEMuNTA4MDk1LTIuNzY5NjE0IC41MTgwNTctMi43ODk1MzkgLjU2Nzg3LTIuOTQ4OTQxQy44MzY4NjItMy44ODU0MyAxLjIzNTM2Ny00LjE4NDMwOSAxLjU3NDA5Ny00LjE4NDMwOUMxLjY1Mzc5OC00LjE4NDMwOSAxLjgyMzE2My00LjE4NDMwOSAxLjgyMzE2My0zLjg2NTUwNEMxLjgyMzE2My0zLjYxNjQzOCAxLjcyMzUzNy0zLjM1NzQxIDEuNjUzNzk4LTMuMTY4MTJDMS4yNTUyOTMtMi4xMTIwOCAxLjA3NTk2NS0xLjU0NDIwOSAxLjA3NTk2NS0xLjA3NTk2NUMxLjA3NTk2NS0uMTg5MjkgMS43MDM2MTEgLjEwOTU4OSAyLjI5MTQwNyAuMTA5NTg5QzIuNjc5OTUgLjEwOTU4OSAzLjAxODY4LS4wNTk3NzYgMy4yOTc2MzQtLjMzODczQzMuMTY4MTIgLjE3OTMyOCAzLjA0ODU2OCAuNjY3NDk3IDIuNjUwMDYyIDEuMTk1NTE3QzIuMzkxMDM0IDEuNTM0MjQ3IDIuMDEyNDUzIDEuODIzMTYzIDEuNTU0MTcyIDEuODIzMTYzQzEuNDE0Njk1IDEuODIzMTYzIC45NjYzNzYgMS43OTMyNzUgLjc5NzAxMSAxLjQwNDczMkMuOTU2NDEzIDEuNDA0NzMyIDEuMDg1OTI4IDEuNDA0NzMyIDEuMjI1NDA1IDEuMjg1MTgxQzEuMzI1MDMxIDEuMTk1NTE3IDEuNDI0NjU4IDEuMDY2MDAyIDEuNDI0NjU4IC44NzY3MTJDMS40MjQ2NTggLjU2Nzg3IDEuMTU1NjY2IC41MjgwMiAxLjA1NjA0IC41MjgwMkMuODI2ODk5IC41MjgwMiAuNDk4MTMyIC42ODc0MjIgLjQ5ODEzMiAxLjE3NTU5MkMuNDk4MTMyIDEuNjczNzI0IC45MzY0ODggMi4wNDIzNDEgMS41NTQxNzIgMi4wNDIzNDFDMi41ODAzMjQgMi4wNDIzNDEgMy42MDY0NzYgMS4xMzU3NDEgMy44ODU0MyAuMDA5OTYzTDQuODQxODQzLTMuNzk1NzY2WicvPgo8L2RlZnM+CjxnIGlkPSdwYWdlMSc+Cjx1c2UgeD0nLTcyLjAwMDAwNCcgeT0nLTY3LjcxMDU0OCcgeGxpbms6aHJlZj0nI2cwLTEyMScvPgo8L2c+Cjwvc3ZnPg=="};
 // The line [a,b,c] represents ax + by = c. Both axes use the same scale.
-function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=null, fitOrigin=false, caption=''}) {
+function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=null, fitOrigin=false, caption='', lineKey=[]}) {
   const anchors=[...points,...segments.flatMap(([x,y,u,v])=>[[x,y],[u,v]])];
   if(circle){
     const [x,y,r]=circle;
@@ -95,9 +95,9 @@ function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=nu
     labels.push([X(0)-15,Y(0),X(0)+2,Y(0)+21]);
   }
   const far=2*(right-left+high-low);
-  for(const [a,b,c] of lines){
+  for(const [i,[a,b,c]] of lines.entries()){
     const len=Math.hypot(a,b), t=(c-a*x0-b*y0)/(len*len), x=x0+a*t,y=y0+b*t;
-    boundaries+=line(x-far*b/len,y+far*a/len,x+far*b/len,y-far*a/len,'#9c492f');
+    boundaries+=line(x-far*b/len,y+far*a/len,x+far*b/len,y-far*a/len,lineKey[i]?.color ?? '#9c492f',lineKey[i]?.dash ?? '');
   }
   if(curve){
     const coords=Array.from({length:241},(_,i)=>{
@@ -146,7 +146,14 @@ function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=nu
     marks+='<circle cx="'+px+'" cy="'+py+'" r="3.7" fill="#1b2624"/>'+label(px+choice[0],py+choice[1],name,'text-anchor="'+choice[2]+'"');
   }
   const legend=caption||[lines.length?'赤茶色は問題に出てくる直線.':'',shade?'淡い緑色は求める領域.':'',shade==='outside'?'破線の円周は含まない.':''].filter(Boolean).join(' ');
-  return '<figure class="diagram"><svg viewBox="0 0 '+width+' '+height+'" overflow="hidden" role="img" aria-label="問題の座標図" style="font: 17px Georgia, serif; fill: #222; paint-order: stroke; stroke: white; stroke-width: 2.5px; stroke-linejoin: round"><rect width="100%" height="100%" fill="white"/>'+fill+grid+boundaries+marks+'</svg>'+(legend?'<figcaption>'+legend+'</figcaption>':'')+'</figure>';
+  const keyHeight=lineKey.length*24;
+  // Place the key above the plot so it cannot cover points or axes.
+  const key=lineKey.map(({color,dash,text},i)=>{
+    const y=-keyHeight+18+i*24;
+    return '<line x1="20" y1="'+(y-5)+'" x2="56" y2="'+(y-5)+'" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+dash+'"/>'+
+      label(66,y,text,'fill="'+color+'"');
+  }).join('');
+  return '<figure class="diagram"><svg viewBox="0 '+(-keyHeight)+' '+width+' '+(height+keyHeight)+'" overflow="hidden" role="img" aria-label="問題の座標図" style="font: 17px Georgia, serif; fill: #222; paint-order: stroke; stroke: white; stroke-width: 2.5px; stroke-linejoin: round"><rect width="100%" height="100%" fill="white"/>'+key+fill+grid+boundaries+marks+'</svg>'+(legend?'<figcaption>'+legend+'</figcaption>':'')+'</figure>';
 }
 function circleDiagram(a,b,r,verticals=[],shade=''){
   return plot({points:[[a,b,'C'],...verticals.map((x,i)=>[x,b,verticals.length>1?'H'+(i+1):'H'])],
@@ -161,6 +168,10 @@ function projection(a,b,c,u=3,v=4){
   const t=(c-u*a-v*b)/(u*u+v*v), x=a+u*t,y=b+v*t;
   return plot({points:[[a,b,'P'],[x,y,'Q']],segments:[[a,b,x,y]],lines:[[u,v,c]],caption:'破線 '+inline('\\mathrm{PQ}')+' は点 '+inline('\\mathrm{P}')+' から直線に下ろした垂線. '});
 }
+const perpendicularKey = (given,answer) => [
+  {color:'#9c492f',dash:'7 5',text:'与えられた直線　'+given},
+  {color:'#324b79',dash:'',text:'求める直線　'+answer}
+];
 const coordinatePoint = (x,y,name) => [x,y,name+'('+x+', '+y+')'];
 const units = ['点と直線','円','軌跡と領域'];
 const items = [
@@ -206,13 +217,13 @@ const m=pick([2,3,4,5,6,7,8].filter(value=>value!==previous)), a=n(), b=n();
 if(k) return ['点 '+inline('\\mathrm{P}('+a+','+b+')')+' を通り, 直線 '+inline('x='+m)+' に垂直な直線の方程式を求めよ. ',
   inline('y='+b),'',[
     ['',inline('x='+m)+' は '+inline('y')+' 軸に平行だから, 求める直線は '+inline('x')+' 軸に平行である. 点 '+inline('\\mathrm{P}('+a+','+b+')')+' を通るから, '+inline('y')+' 座標は '+inline(String(b))+' で一定である. ',display('y='+b)]
-  ], plot({points:[[a,b,'P']],lines:[[1,0,m],[0,1,b]],caption:'点 '+inline('\\mathrm{P}')+' を通り, '+inline('x')+' 軸に平行な直線が答え. '})];
+  ], plot({points:[coordinatePoint(a,b,'P')],lines:[[1,0,m],[0,1,b]],lineKey:perpendicularKey('x = '+m,'y = '+b),caption:'青の実線が求める直線 '+inline('y='+b)+'. '})];
 const slope='-'+frac(1,m);
 const equation='y-'+b+'='+slope+'(x-'+a+')';
 return ['点 '+inline('\\mathrm{P}('+a+','+b+')')+' を通り, 直線 '+inline('y='+m+'x')+' に垂直な直線の方程式を求めよ. ',
   inline(equation),'', [
     ['', '求める直線は '+inline('y='+m+'x')+' に垂直だから, 傾きは '+inline(slope)+'. 点 '+inline('\\mathrm{P}('+a+','+b+')')+' を通るので, 点と傾きから直線の式は次のようになる. ',display(equation)]
-  ], plot({points:[[a,b,'P']], lines:[[m,-1,0],[1,m,a+m*b]],caption:'点 '+inline('\\mathrm{P}')+' を通る方が求める直線. '}), null, m];
+  ], plot({points:[coordinatePoint(a,b,'P')],lines:[[m,-1,0],[1,m,a+m*b]],lineKey:perpendicularKey('y = '+m+'x','x + '+m+'y = '+(a+m*b)),caption:'青の実線は点 '+inline('\\mathrm{P}')+' を通り, 方程式は '+inline(equation)+'. '}), null, m];
 }],
 [0,'dist','点と直線の距離','点と直線の距離を求めるとき, どんな方法で求めるか思いつく？',(k,previous)=>{
 const [u,v,w]=pick([[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17]].filter(([x,y])=>-x/y!==previous));
