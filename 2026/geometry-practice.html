@@ -136,7 +136,7 @@ function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=nu
     const px=X(x),py=Y(y);
     const choices=[[9,-9,'start'],[-9,-9,'end'],[9,20,'start'],[-9,20,'end'],
       [9,38,'start'],[-9,38,'end'],[24,5,'start'],[-24,5,'end']];
-    const labelWidth=Math.max(14,name.length*11);
+    const labelWidth=Math.max(14,Array.from(name,ch=>ch===' '?4:ch===','||ch==='('||ch===')'?6:ch.charCodeAt(0)<128?10:13).reduce((a,b)=>a+b,0));
     const boxFor=([dx,dy,align])=>[px+dx-(align==='end'?labelWidth:0),py+dy-17,px+dx+(align==='start'?labelWidth:0),py+dy+4];
     const choice=choices.find(c=>{
       const [l,t,r,b]=boxFor(c);
@@ -161,6 +161,7 @@ function projection(a,b,c,u=3,v=4){
   const t=(c-u*a-v*b)/(u*u+v*v), x=a+u*t,y=b+v*t;
   return plot({points:[[a,b,'P'],[x,y,'Q']],segments:[[a,b,x,y]],lines:[[u,v,c]],caption:'破線 '+inline('\\mathrm{PQ}')+' は点 '+inline('\\mathrm{P}')+' から直線に下ろした垂線. '});
 }
+const coordinatePoint = (x,y,name) => [x,y,name+'('+x+', '+y+')'];
 const units = ['点と直線','円','軌跡と領域'];
 const items = [
 [0,'mid','中点と内分点','２点の座標と内分比が与えられたら, 内分点の座標をどう求めるか思いつく？',(k,previous)=>{
@@ -171,7 +172,7 @@ const bx=a+dx*(m+den), by=dy*(m+den);
 const px=a+dx*m, py=dy*m;
 const projectionPoints=k?[[px,0,'P′'],[bx,0,'B′']]:[];
 const projectionSegments=k?[[px,py,px,0],[bx,by,bx,0]]:[];
-const diagram=plot({points:[[a,0,'A'],[bx,by,'B'],[px,py,'P'],...projectionPoints],
+const diagram=plot({points:[coordinatePoint(a,0,'A'),coordinatePoint(bx,by,'B'),coordinatePoint(px,py,'P'),...projectionPoints],
   segments:[...projectionSegments,[a,0,px,py,'#28675f','',m===den?1:0],[px,py,bx,by,'#324b79','',m===den?1:0]],
   caption:inline('\\mathrm{AP}:\\mathrm{PB}='+m+':'+den)+'. 緑は '+inline('\\mathrm{AP}')+', 青は '+inline('\\mathrm{PB}')+'. '});
 if(k) return ['A('+a+', 0), P('+px+', '+py+'), B('+bx+', '+by+') がこの順で同じ線分上にある. P が線分 AB を内分する比を求めよ. ',
@@ -313,7 +314,7 @@ return ['A('+a+', '+b+') と B('+bx+', '+by+') から等距離にある点 P の
       display(expanded)],
     ['', '両辺を '+inline(String(4*s))+' で割ると '+inline(equation)+'. 逆に, この直線上の点は式を逆にたどると '+inline('\\mathrm{PA}^2=\\mathrm{PB}^2')+' を満たすので, '+inline('\\mathrm{PA}=\\mathrm{PB}')+' である. ', '']
   ],
-  plot({points:[[a,b,'A'],[bx,by,'B'],[px,py,'P'],[mx,my,'M']],segments:equalLegs,lines:[[u,v,u*mx+v*my]],
+  plot({points:[coordinatePoint(a,b,'A'),coordinatePoint(bx,by,'B'),[px,py,'P'],[mx,my,'M']],segments:equalLegs,lines:[[u,v,u*mx+v*my]],
     caption:'赤い直線上の１点を '+inline('\\mathrm{P}')+' とした. 同じ印が付いた２辺は '+inline('\\mathrm{PA}=\\mathrm{PB}')+' を表す. '}),
   {alternateTitle:'垂直二等分線',alternate}];
 }],
@@ -452,7 +453,7 @@ const advanced = [
     ['円の標準形に直す','展開して同類項を集め, 全体を '+inline('3')+' で割ると, '+inline('x^2,y^2')+' の係数がともに '+inline('1')+' になる. '+inline('x')+' の係数の半分を使って平方完成する. ',
       display('\\begin{aligned}x^2+y^2-'+8*k+'x+'+12*k*k+'&=0\\\\(x-'+4*k+')^2+y^2&='+4*k*k+'\\end{aligned}')],
     ['求めた円全体が軌跡になる','式を逆にたどれば, 円周上のどの点でも '+inline('\\mathrm{PA}^2=4\\mathrm{PB}^2')+' が成り立つ. 距離は非負なので平方根を取れば元の条件に戻る. ','']
-  ], plot({points:[[0,0,'A'],[3*k,0,'B'],[4*k,0,'C'],[4*k,2*k,'P']],
+  ], plot({points:[coordinatePoint(0,0,'A'),coordinatePoint(3*k,0,'B'),[4*k,0,'C'],[4*k,2*k,'P']],
     segments:[[0,0,2*k,k,'#28675f','',1],[2*k,k,4*k,2*k,'#28675f','',1],[3*k,0,4*k,2*k,'#324b79','',1]],
     circle:[4*k,0,2*k],caption:'円周上の１点を '+inline('\\mathrm{P}')+' とした. '+inline('\\mathrm{PA}')+' は同じ印の付いた２つの長さに分かれ, その１つが '+inline('\\mathrm{PB}')+' と等しい. '})];
 }],
@@ -511,7 +512,7 @@ const fusionProblems = [
         display('x='+frac('3\\cdot '+b,3)+'='+b+',\\qquad y=0')],
       ['最短距離を計算する',display('\\mathrm{A}^{\\prime}\\mathrm{B}=\\sqrt{('+3*b+')^2+('+3*a+')^2}=3\\sqrt{'+v+'}')]];
     return ['A(0, '+a+'), B('+3*b+', '+2*a+') とする. x 軸上を動く点 P について, AP + PB の最小値と, そのときの P の座標を求めよ. ', '', '', [],
-      plot({points:[[0,a,'A'],[0,-a,'A′'],[3*b,2*a,'B'],[b,0,'P']],segments:[[0,-a,b,0,'#28675f','',1],[0,a,b,0,'#28675f','',1],[b,0,3*b,2*a,'#324b79','']],fitOrigin:true,caption:'点 '+inline('\\mathrm{A}')+' を '+inline('x')+' 軸の反対側に移し, 線分 '+inline('\\mathrm{A}^{\\prime}\\mathrm{B}')+' と '+inline('x')+' 軸の交点を見る. 同じ印は '+inline('\\mathrm{AP}=\\mathrm{A}^{\\prime}\\mathrm{P}')+' を表す. '}),
+      plot({points:[coordinatePoint(0,a,'A'),[0,-a,'A′'],coordinatePoint(3*b,2*a,'B'),[b,0,'P']],segments:[[0,-a,b,0,'#28675f','',1],[0,a,b,0,'#28675f','',1],[b,0,3*b,2*a,'#324b79','']],fitOrigin:true,caption:'点 '+inline('\\mathrm{A}')+' を '+inline('x')+' 軸の反対側に移し, 線分 '+inline('\\mathrm{A}^{\\prime}\\mathrm{B}')+' と '+inline('x')+' 軸の交点を見る. 同じ印は '+inline('\\mathrm{AP}=\\mathrm{A}^{\\prime}\\mathrm{P}')+' を表す. '}),
       {explanation,answer:'最小値は '+inline('3\\sqrt{'+v+'}')+', そのとき '+inline('\\mathrm{P}('+b+',0)')+'. '}];
   },
   k=>{
@@ -523,7 +524,7 @@ const fusionProblems = [
         display('\\begin{aligned}\\mathrm{AP}^2&=t+\\left('+frac('t',2)+'-'+h+'\\right)^2\\\\&='+frac(1,4)+'(t-'+q*q+')^2+'+v+'\\end{aligned}')],
       ['元の座標に戻す',inline('t='+q*q)+' は '+inline('t\\geqq0')+' を満たすので, 最小値をとる. '+inline('x=\\pm '+q)+' に対して '+inline('y='+q*q/2)+' である. ']];
     return ['放物線 y = x²／2 上を動く点 P と, 点 A(0, '+h+') との距離の最小値を求めよ. また, そのときの P の座標をすべて求めよ. ', '', '', [],
-      plot({points:[[0,h,'A'],[q,q*q/2,'P₁'],[-q,q*q/2,'P₂']],segments:[[0,h,q,q*q/2,'#28675f','',1],[0,h,-q,q*q/2,'#28675f','',1]],curve:x=>x*x/2,fitOrigin:true,caption:'左右対称な２点で, 点 A からの距離が等しくなる. '}),
+      plot({points:[coordinatePoint(0,h,'A'),[q,q*q/2,'P₁'],[-q,q*q/2,'P₂']],segments:[[0,h,q,q*q/2,'#28675f','',1],[0,h,-q,q*q/2,'#28675f','',1]],curve:x=>x*x/2,fitOrigin:true,caption:'左右対称な２点で, 点 A からの距離が等しくなる. '}),
       {explanation,answer:'最小値は '+inline('\\sqrt{'+v+'}')+', そのとき '+inline('\\mathrm{P}\\left(\\pm '+q+',\\ '+q*q/2+'\\right)')+'. '}];
   },
   k=>{
