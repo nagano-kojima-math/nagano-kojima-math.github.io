@@ -510,8 +510,12 @@ function buildCheckpoint(key,v) {
     }
     case 'reduceGcd':
       return [m('x='+b+'y+'+r)+' のとき, '+m('x,y')+' の最大公約数はどの組の最大公約数と等しい？',m('(y,'+r+')'),m('(y,'+b+')'),m('('+b+','+r+')'),m('x-'+b+'y='+r)+' なので, '+m('x,y')+' と '+m('y,'+r)+' の公約数は同じ.'];
-    case 'gcdCandidate':
-      return [m('x=2y+'+(6*a))+' で最大公約数が '+a+' なら, '+m('y')+' について必ずいえることは？',a+'の倍数','6の倍数',a+'より小さい','最大公約数は必ず '+m('y')+' を割り切る. 候補を出したあとは最大公約数も確かめる.'];
+    case 'gcdCandidate': {
+      const remainder = 6*a;
+      return ['正の整数 '+m('x,y')+' が '+m('x=2y+'+remainder)+' を満たす. '+m('x,y')+' の最大公約数が '+a+' になるのは, '+m('y')+' が次のどの値のときか？',
+        String(a),String(2*a),String(3*a),
+        m('x-2y='+remainder)+' より, '+m('x,y')+' の最大公約数は '+m('y')+' と '+remainder+' の最大公約数に等しい. 選択肢の '+a+', '+2*a+', '+3*a+' はどれも '+remainder+' の約数なので, それぞれを '+m('y')+' に代入すると最大公約数はその値になる. よって答えは '+m('y='+a)+'.'];
+    }
     case 'commonFactor':
       return [m(2*b+'x+'+3*b+'y')+' を最大公約数でくくると？',m(b+'(2x+3y)'),m(b+'(3x+2y)'),m(b+'(x+y)'),'係数 '+2*b+' と '+3*b+' の最大公約数は '+b+'.'];
     case 'existence':
