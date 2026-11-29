@@ -17,6 +17,7 @@ body {
   background: #fafafa;
   font-size: 17px;
 }
+main { max-width: 56rem; min-width: 0; }
 h1 { font-size: 1.6rem; margin-bottom: 8px; }
 a { color: #007aff; }
 h2 { margin-top: 24px; font-size: 1.3rem; }
@@ -31,6 +32,7 @@ fieldset { margin: 1em 0; min-inline-size: 0; }
 .diagram { margin: 1em 0; max-width: 32rem; }
 .diagram svg { display: block; width: 100%; height: auto; }
 .equation { overflow-x: auto; }
+mjx-container[display="true"] { overflow-x: auto; max-width: 100%; }
 </style>
 <main><p><a href="https://nagano-kojima-math.github.io/2026/">2026年度の授業補足に戻る</a></p><h1>数学Ⅱ / 図形と方程式</h1><div id="view"></div></main>
 <script>
@@ -239,7 +241,7 @@ const explanation=[
   display('d='+frac('|'+(u===1?a:'-'+a)+'+'+b+signed(-c)+'|','\\sqrt{2}')+'='+frac(h,'\\sqrt{2}'))],
  ['距離を半径と比べる',
   '距離と半径はいずれも非負なので, ２乗で比べられる. '+
-  display('d^2='+frac(h*h,2)+(delta>0?'<':delta===0?'=':'>')+q+'=r^2')+
+  display('d^2='+frac(h*h,2)+(delta>0?'\\lt ':delta===0?'=':'\\gt ')+q+'=r^2')+
   (delta>0?'直線は円の内部を通る. ':delta===0?'直線は円に接する. ':'直線は円の外側を通る. ')+'したがって, 共有点は'+count+'. ']
 ];
 const substitution='直線から '+inline('y-'+b+'='+h+(u===1?'-':'+')+'(x-'+a+')')+' と表し, 円の式に代入する. '+
@@ -250,8 +252,23 @@ return ['円 '+shift('x',a)+' + '+shift('y',b)+' = '+q+' と直線 '+inline(line
 }],
 [2,'locus','軌跡','２つの定点から等距離にある点の軌跡を求めるとき, 軌跡を求める方法が思いつく？',k=>{
 const a=n(), b=n(), s=n();
-const B=k?'('+(a+2*s)+', '+(b+2*s)+')':'('+(a+2*s)+', '+b+')';
-return ['A('+a+', '+b+') と B'+B+' から等距離にある点 P の軌跡を求めよ. ',k?'直線 x + y = '+(a+b+2*s):'直線 x = '+(a+s),'P(x, y) とおき, PA² = PB² とする. 展開して２次の項を消すと答えの直線になる. この直線上では逆に PA² = PB² が成り立つ. ', [shift('x',a)+' + '+shift('y',b)+' = '+shift('x',a+2*s)+' + '+shift('y',k?b+2*s:b),k?4*s+'(x + y) = '+4*s*(a+b+2*s):4*s+'x = '+4*s*(a+s),k?'x + y = '+(a+b+2*s):'x = '+(a+s)], plot({points:[[a,b,'A'],[a+2*s,k?b+2*s:b,'B']],segments:[[a,b,a+2*s,k?b+2*s:b]],lines:[[1,k?1:0,k?a+b+2*s:a+s]]})];
+const [u,v]=k?pick([[1,2],[2,1],[2,3],[3,2]]):[1,0];
+const dx=2*s*u, dy=2*s*v, bx=a+dx, by=b+dy;
+const mx=a+s*u, my=b+s*v;
+const equation=k?(u===1?'x':u+'x')+'+'+(v===1?'y':v+'y')+'='+(u*mx+v*my):'x='+mx;
+const expanded=4*s+'\\left('+ (u===1?'x':u+'x')+(v?'+'+(v===1?'y':v+'y'):'')+'\\right)='+4*s*(u*mx+v*my);
+const midpoint=inline('\\mathrm{M}('+mx+','+my+')');
+const alternate='２点から等距離にある点の軌跡は, 線分 '+inline('\\mathrm{AB}')+' の垂直二等分線. 中点は '+midpoint+'. '+
+  (v?'線分 '+inline('\\mathrm{AB}')+' の傾きは '+inline(frac(by+'-'+b,bx+'-'+a)+'='+reducedFraction(v,u))+
+      '. 垂直な直線の傾きは '+inline(reducedFraction(-u,v))+'. 中点を通るので '+display('y-'+my+'='+reducedFraction(-u,v)+'(x-'+mx+')')+
+      'これを整理すると '+inline(equation)+'. '
+    :'２点の '+inline('y')+' 座標が等しいので線分は水平. 垂直二等分線は中点を通る縦の直線 '+inline(equation)+'. ');
+return ['A('+a+', '+b+') と B('+bx+', '+by+') から等距離にある点 P の軌跡を求めよ. ',
+  '直線 '+inline(equation),
+  'P(x, y) とおき, PA² = PB² とする. 展開して２次の項を消すと答えの直線になる. この直線上では逆に PA² = PB² が成り立つ. ',
+  [shift('x',a)+' + '+shift('y',b)+' = '+shift('x',bx)+' + '+shift('y',by),display(expanded),display(equation)],
+  plot({points:[[a,b,'A'],[bx,by,'B'],[mx,my,'M']],segments:[[a,b,bx,by]],lines:[[u,v,u*mx+v*my]]}),
+  {alternateTitle:'垂直二等分線',alternate}];
 }],
 [2,'region','不等式の表す領域','不等式が表す領域を図示するとき, 境界のどちら側か, 境界を含むかをどう判断するか思いつく？',k=>{
 const a=n(), b=n(), r=n();
@@ -285,7 +302,7 @@ function formatProblem([prompt,answer,approach,steps,diagram,worked]) {
     .replaceAll('±','\\pm ').replaceAll('≤','\\leqq ').replaceAll('≥','\\geqq ')
     .replaceAll('＜','\\lt ').replaceAll('＞','\\gt ').replaceAll('＝','=')
     .replaceAll('<','\\lt ').replaceAll('>','\\gt ').replaceAll('⇒','\\quad\\Longrightarrow\\quad ').replaceAll('：',':');
-  const fragments = /[A-Za-z0-9(√|−±][A-Za-z0-9()²√|−±+×／＝=≤≥<>＜＞⇒：, ]*/g;
+  const fragments = /[A-Za-z0-9(√|−±-][A-Za-z0-9()²√|−±+×／＝=≤≥<>＜＞⇒：, -]*/g;
   function prose(value) {
     return value.split(/(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g).map((part, index) => {
       if(index % 2) return part;
@@ -296,7 +313,7 @@ function formatProblem([prompt,answer,approach,steps,diagram,worked]) {
     }).join('');
   }
   function line(value) {
-    return /^[A-Za-z0-9(√|−±][A-Za-z0-9()²√|−±+×／＝=≤≥<>＜＞⇒：, ]*$/.test(value)
+    return /^[A-Za-z0-9(√|−±-][A-Za-z0-9()²√|−±+×／＝=≤≥<>＜＞⇒：, -]*$/.test(value)
       ? '<div class="equation">' + display(convert(value)) + '</div>'
       : prose(value);
   }
@@ -330,11 +347,12 @@ const advanced = [
     ['Q('+a+' + 3t, '+b+' + 4t)','3('+a+' + 3t) + 4('+b+' + 4t) = '+c,'25t = '+5*h,'t = '+h+'／5','PQ = 5t = '+h], projection(a,b,c)];
 }],
 [0,'点と直線②',()=>{
-  const a=n(), b=n(), h=n(), c=3*a+4*b;
+  const a=n(), b=n(), c=3*a+4*b;
+  const h=pick([2,3,4,5,6,7,8].filter(value=>5*value!==c));
   return ['原点からの距離が '+h+' で, 直線 3x + 4y = '+c+' に平行な直線をすべて求めよ. さらに点 P('+a+', '+b+') に近い方と, P からの距離を求めよ. ',
     '3x + 4y = ±'+5*h+'. P に近いのは 3x + 4y = '+5*h+', 距離は '+answerFraction(Math.abs(c-5*h),5)+'. ',
     '平行な直線の係数を揃えると, 距離の比較は定数項の差の比較になる. ',
-    ['3x + 4y = t','|t|／5 = '+h,'t = ±'+5*h,'P からの距離は |'+c+' − t|／5. '+c+' は正なので, 正の t の方が近い. '], plot({points:[[a,b,'P']], lines:[[3,4,5*h],[3,4,-5*h]]})];
+    ['3x + 4y = k','|k|／5 = '+h,'k = ±'+5*h,'P からの距離は |'+c+' − k|／5. '+c+' は正なので, 正の k の方が近い. '], plot({points:[[a,b,'P']], lines:[[3,4,5*h],[3,4,-5*h]]})];
 }],
 [1,'円①',()=>{
   const a=n(), b=n(), k=n();
@@ -759,7 +777,7 @@ const alternativeMethods = {
   center: ['切り口', '円上の２点を同じ高さで取ったとき, その中点の座標を考えよう. ',
     inline('x^2+y^2+px+qy+c=0')+' を '+inline('x')+' の２次方程式と見る. 同じ高さでの２つの解の和は '+inline('-p')+' なので, 中心の '+inline('x')+' 座標は '+inline(frac('-p',2))+'. 同様に中心の '+inline('y')+' 座標は '+inline(frac('-q',2))+'. 中心を展開形の左辺に代入した値の符号を反転すると, 半径の２乗 '+inline(frac('p^2+q^2',4)+'-c')+' が得られる. '],
   locus: ['垂直二等分線', '２点から等距離にある点は, どの直線上に並ぶだろう？',
-    '２点を結ぶ線分の垂直二等分線を求める. 線分が横向きなら中点を通る縦の直線. この問題で線分が傾いている場合, その傾きは '+inline('1')+' だから, 中点を通り傾き '+inline('-1')+' の直線が軌跡. '],
+    '２点の座標の平均で中点を求める. 線分が水平なら中点を通る縦の直線. 線分が傾いているときは, 座標差から線分の傾きを求めて, その負の逆数を使い中点を通る直線を立てる. '],
   region: ['境界と試しの点', '等号の図を描き, 境界にない点を一つ選ぼう. ',
     '直線の場合は, 式の左辺と右辺の差の符号を原点で調べ, 原点を含む側を選ぶ. 今回は原点で不等式が成立する. 円の場合は中心を代入すると不等式が成立しないので外側を選ぶ. 等号つきの直線は含め, 厳密な不等号の円周は除く. '],
   'advanced-0': ['二次関数の最小値', '直線上の点の座標を一文字で表し, 距離の２乗を式にしよう. ',
@@ -769,16 +787,16 @@ const alternativeMethods = {
   'advanced-2': ['交点の座標', '縦の直線の式を円に代入し, ２つの交点の高さの差を出そう. ',
     '中心を '+inline('(a,b)')+', 半径を '+inline('5k')+' とする. '+inline('x=t')+' を代入すると交点の高さは '+inline('b\\pm\\sqrt{25k^2-(t-a)^2}')+'. 差が '+inline('8k')+' なので, 根号部分は '+inline('4k')+'. ２乗して '+inline('(t-a)^2=9k^2')+', よって '+inline('t=a\\pm3k')+'. '],
   'advanced-3': ['接点と通過点', '中心の高さを先に求めると, 接点の座標も分かる. ',
-    '中心の高さは２点の高さの中間の '+inline('b')+'. 接点は '+inline('(a+2k,b)')+' で, 通過点 '+inline('(a,b+k)')+' と接点は中心から等距離. この２点の垂直二等分線の傾きは '+inline('2')+' で, 中点 '+inline('(a+k,b+'+frac('k',2)+')')+' を通る. '+inline('y=b')+' と連立して中心の横座標 '+inline('a+'+frac('3k',4))+' を得る. 半径は '+inline(frac('5k',4))+'. '],
+    '中心の '+inline('y')+' 座標は２点の '+inline('y')+' 座標の平均 '+inline('b')+'. 接点は '+inline('(a+2k,b)')+' で, 通過点 '+inline('(a,b+k)')+' と接点は中心から等距離. この２点の垂直二等分線の傾きは '+inline('2')+' で, 中点 '+inline('(a+k,b+'+frac('k',2)+')')+' を通る. '+inline('y=b')+' と連立して中心の横座標 '+inline('a+'+frac('3k',4))+' を得る. 半径は '+inline(frac('5k',4))+'. '],
   'advanced-4': ['内分点と外分点', '線分 '+inline('\\mathrm{AB}')+' を 2:1 に内分する点と外分する点に注目しよう. ',
-    '内分点 '+inline('\\mathrm{I}')+' は '+inline('(2k,0)')+', 外分点 '+inline('\\mathrm{E}')+' は '+inline('(6k,0)')+'. 軸上の解は '+inline('\\mathrm{I}')+' と E. 軸外で条件を満たすなら角の二等分線の定理とその逆から '+inline('\\mathrm{PI}')+', '+inline('\\mathrm{PE}')+' は内角と外角の二等分線で, 直交する. 逆に直径 '+inline('\\mathrm{IE}')+' の円周上の軸外の点では, '+inline('\\mathrm{I}')+' に向かう線と '+inline('\\mathrm{E}')+' に向かう線が直交する. 角の二等分線の関係は, ベクトルの内積を取っても確かめられる. 実際 '+inline('(x-2k)(x-6k)+y^2=0')+' を展開すると距離比の条件を２乗した式と一致する. よって中心 '+inline('(4k,0)')+', 半径 '+inline('2k')+' の円. '],
+    '内分点 '+inline('\\mathrm{I}(2k,0)')+' と外分点 '+inline('\\mathrm{E}(6k,0)')+' をとる. '+inline('\\mathrm{P}(x,y)')+' を用い, 距離の条件を２乗して整理すると '+display('(x-2k)(x-6k)+y^2=0')+' となる. 左辺は '+inline('\\overrightarrow{\\mathrm{IP}}\\cdot\\overrightarrow{\\mathrm{EP}}')+' なので, '+inline('\\mathrm{I},\\mathrm{E}')+' 以外では '+inline('\\angle\\mathrm{IPE}=90^\\circ')+' と同値. 両端の '+inline('\\mathrm{I},\\mathrm{E}')+' も式を満たす. したがって求める軌跡は直径 '+inline('\\mathrm{IE}')+' の円. '],
   'advanced-5': ['コーシー・シュワルツの不等式', '中心からのずれを使い, 係数 3, 4 とずれの２乗和を結びつけよう. ',
     inline('u=x-a,\\ v=y-b')+' とおくと '+display('|3u+4v|\\leqq 5\\sqrt{u^2+v^2}\\leqq 5r')+'となる. 等号は '+inline('(u,v)=\\pm\\left('+frac('3r',5)+','+frac('4r',5)+'\\right)')+' で達成. 中心の値 '+inline('3a+4b')+' にそれぞれ '+inline('\\pm 5r')+' を加え, 等号を達成する点を中心からのずれで求める. '],
   'fusion-0': ['２次元ベクトルの三角不等式', '２つの距離を, どちらも縦成分が正のベクトルの長さとして書こう. ',
     '軸上の点の横座標を '+inline('x')+' とする. ２つの距離は '+inline('(x,a)')+' と '+inline('(3b-x,2a)')+' の長さ. 和はそのベクトル和 '+inline('(3b,3a)')+' の長さ以上. 等号は両者が同じ向きで, 縦成分の比が '+inline('1:2')+' だから '+inline('3b-x=2x')+', すなわち '+inline('x=b')+' のとき. '],
-  'fusion-1': ['放物線の式を使って整理', '放物線上では x の２乗を y の式に置き換えられる. ',
-    inline('x^2=2y')+' を使うと, 中心の高さが '+inline('h')+' のとき距離の２乗は '+display('x^2+(y-h)^2=2y+(y-h)^2=(y-h+1)^2+2h-1')+'となる. '+inline('y=h-1')+' は非負なので達成でき, '+inline('x=\\pm\\sqrt{2(h-1)}')+'. '],
-  'fusion-2': ['交点の座標と判別式', '直線を円に代入し, 交点の横座標の差を判別式で表そう. ',
+  'fusion-1': ['放物線の式を使って整理', '放物線上では '+inline('x^2')+' を '+inline('y')+' で表せる. ',
+    inline('x^2=2y')+' を使うと, 点 '+inline('\\mathrm{A}')+' の '+inline('y')+' 座標が '+inline('h')+' のとき距離の２乗は '+display('x^2+(y-h)^2=2y+(y-h)^2=(y-h+1)^2+2h-1')+'となる. '+inline('y=h-1')+' は非負なので達成でき, '+inline('x=\\pm\\sqrt{2(h-1)}')+'. '],
+  'fusion-2': ['交点の座標', '直線を円に代入し, 因数分解して交点を求めよう. ',
     '半径と中心の横座標を '+inline('a')+' とすると, 交点の横座標の方程式は '+inline('(1+k^2)x^2-2ax=0')+'. ２解の差は '+inline(frac('2a','1+k^2'))+' で, 弦の長さはそれを '+inline('\\sqrt{1+k^2}')+' 倍したもの. 条件は '+inline(frac('2a','\\sqrt{1+k^2}')+'\\geqq'+frac('8a',5))+'. 整理すると '+inline('16k^2\\leqq9')+' となる. ']
 };
 function exerciseHeading(entry, run) {
@@ -880,7 +898,7 @@ function showExercise(entry){
   const [,first,method]=guideFor(entry);
   const hint=exerciseHint(entry);
   const alternate=problem[5]?.alternate
-    ? ['代入',problem[5].alternateHint,problem[5].alternate] : entry.transfer ? null : alternativeMethods[entry.id];
+    ? [problem[5].alternateTitle || '代入',problem[5].alternateHint,problem[5].alternate] : entry.transfer ? null : alternativeMethods[entry.id];
   const optionalSolution=alternate
     ? '<details class="optional-solution"><summary>参考として別解を見る</summary><p><strong>'+alternate[0]+'</strong></p><div class="equation">'+alternate[2]+'</div></details>'
     : '';
