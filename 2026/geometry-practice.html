@@ -31,6 +31,10 @@ label { display: block; }
 fieldset { margin: 1em 0; min-inline-size: 0; }
 .diagram { margin: 1em 0; max-width: 32rem; }
 .diagram svg { display: block; width: 100%; height: auto; }
+.diagram-key { padding: .3em .65em; background: #fff; }
+.diagram-key-row { display: flex; align-items: center; gap: .55em; }
+.diagram-swatch { flex: 0 0 2em; border-top: 3px solid #324b79; }
+.diagram-key-row.given .diagram-swatch { border-top: 3px dashed #9c492f; }
 .equation { overflow-x: auto; }
 mjx-container[display="true"] { overflow-x: auto; max-width: 100%; }
 </style>
@@ -150,14 +154,13 @@ function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=nu
     marks+='<circle cx="'+px+'" cy="'+py+'" r="3.7" fill="#1b2624"/>'+label(px+choice[0],py+choice[1],name,'text-anchor="'+choice[2]+'"');
   }
   const legend=caption||[lines.length?'赤茶色は問題に出てくる直線.':'',shade?'淡い緑色は求める領域.':'',shade==='outside'?'破線の円周は含まない.':''].filter(Boolean).join(' ');
-  const keyHeight=lineKey.length*24;
-  // Place the key above the plot so it cannot cover points or axes.
-  const key=lineKey.map(({color,dash,text},i)=>{
-    const y=-keyHeight+18+i*24;
-    return '<line x1="20" y1="'+(y-5)+'" x2="56" y2="'+(y-5)+'" stroke="'+color+'" stroke-width="3" stroke-dasharray="'+dash+'"/>'+
-      label(66,y,text,'fill="'+color+'"');
-  }).join('');
-  return '<figure class="diagram"><svg viewBox="0 '+(-keyHeight)+' '+width+' '+(height+keyHeight)+'" overflow="hidden" role="img" aria-label="問題の座標図" style="font: 17px Georgia, serif; fill: #222; paint-order: stroke; stroke: white; stroke-width: 2.5px; stroke-linejoin: round"><rect width="100%" height="100%" fill="white"/>'+key+fill+grid+boundaries+marks+'</svg>'+(legend?'<figcaption>'+legend+'</figcaption>':'')+'</figure>';
+  const key=lineKey.map(({dash,text,equation})=>
+    '<div class="diagram-key-row '+(dash?'given':'answer-line')+'"><span class="diagram-swatch" aria-hidden="true"></span>'+
+    '<span>'+text+'　'+inline(equation)+'</span></div>'
+  ).join('');
+  return '<figure class="diagram">'+(key?'<div class="diagram-key">'+key+'</div>':'')+
+    '<svg viewBox="0 0 '+width+' '+height+'" overflow="hidden" role="img" aria-label="問題の座標図" style="font: 17px Georgia, serif; fill: #222; paint-order: stroke; stroke: white; stroke-width: 2.5px; stroke-linejoin: round"><rect width="100%" height="100%" fill="white"/>'+
+    fill+grid+boundaries+marks+'</svg>'+(legend?'<figcaption>'+legend+'</figcaption>':'')+'</figure>';
 }
 function circleDiagram(a,b,r,verticals=[],shade=''){
   return plot({points:[[a,b,'C'],...verticals.map((x,i)=>[x,b,verticals.length>1?'H'+(i+1):'H'])],
@@ -173,8 +176,8 @@ function projection(a,b,c,u=3,v=4){
   return plot({points:[[a,b,'P'],[x,y,'Q']],segments:[[a,b,x,y]],lines:[[u,v,c]],caption:'破線 '+inline('\\mathrm{PQ}')+' は点 '+inline('\\mathrm{P}')+' から直線に下ろした垂線. '});
 }
 const perpendicularKey = (given,answer) => [
-  {color:'#9c492f',dash:'7 5',text:'与えられた直線　'+given},
-  {color:'#324b79',dash:'',text:'求める直線　'+answer}
+  {color:'#9c492f',dash:'7 5',text:'与えられた直線',equation:given},
+  {color:'#324b79',dash:'',text:'求める直線',equation:answer}
 ];
 const coordinatePoint = (x,y,name) => [x,y,name+'('+x+', '+y+')'];
 const units = ['点と直線','円','軌跡と領域'];
@@ -221,13 +224,13 @@ const m=pick([2,3,4,5,6,7,8].filter(value=>value!==previous)), a=n(), b=n();
 if(k) return ['点 '+inline('\\mathrm{P}('+a+','+b+')')+' を通り, 直線 '+inline('x='+m)+' に垂直な直線の方程式を求めよ. ',
   inline('y='+b),'',[
     ['',inline('x='+m)+' は '+inline('y')+' 軸に平行だから, 求める直線は '+inline('x')+' 軸に平行である. 点 '+inline('\\mathrm{P}('+a+','+b+')')+' を通るから, '+inline('y')+' 座標は '+inline(String(b))+' で一定である. ',display('y='+b)]
-  ], plot({points:[coordinatePoint(a,b,'P')],lines:[[1,0,m],[0,1,b]],lineKey:perpendicularKey('x = '+m,'y = '+b),caption:'青の実線が求める直線 '+inline('y='+b)+'. '})];
+  ], plot({points:[coordinatePoint(a,b,'P')],lines:[[1,0,m],[0,1,b]],lineKey:perpendicularKey('x = '+m,'y = '+b),caption:'青の実線は点 '+inline('\\mathrm{P}')+' を通る. '})];
 const slope='-'+frac(1,m);
 const equation='y-'+b+'='+slope+'(x-'+a+')';
 return ['点 '+inline('\\mathrm{P}('+a+','+b+')')+' を通り, 直線 '+inline('y='+m+'x')+' に垂直な直線の方程式を求めよ. ',
   inline(equation),'', [
     ['', '求める直線は '+inline('y='+m+'x')+' に垂直だから, 傾きは '+inline(slope)+'. 点 '+inline('\\mathrm{P}('+a+','+b+')')+' を通るので, 点と傾きから直線の式は次のようになる. ',display(equation)]
-  ], plot({points:[coordinatePoint(a,b,'P')],lines:[[m,-1,0],[1,m,a+m*b]],lineKey:perpendicularKey('y = '+m+'x','x + '+m+'y = '+(a+m*b)),caption:'青の実線は点 '+inline('\\mathrm{P}')+' を通り, 方程式は '+inline(equation)+'. '}), null, m];
+  ], plot({points:[coordinatePoint(a,b,'P')],lines:[[m,-1,0],[1,m,a+m*b]],lineKey:perpendicularKey('y='+m+'x',equation),caption:'青の実線は点 '+inline('\\mathrm{P}')+' を通る. '}), null, m];
 }],
 [0,'dist','点と直線の距離','点と直線の距離を求めるとき, どんな方法で求めるか思いつく？',(k,previous)=>{
 const [u,v,w]=pick([[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17]].filter(([x,y])=>-x/y!==previous));
