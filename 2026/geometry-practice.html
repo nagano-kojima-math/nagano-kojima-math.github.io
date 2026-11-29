@@ -94,10 +94,14 @@ function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=nu
     grid+=label(X(0)-13,Y(0)+17,'O');
     labels.push([X(0)-15,Y(0),X(0)+2,Y(0)+21]);
   }
-  const far=2*(right-left+high-low);
   for(const [i,[a,b,c]] of lines.entries()){
     const len=Math.hypot(a,b), t=(c-a*x0-b*y0)/(len*len), x=x0+a*t,y=y0+b*t;
-    boundaries+=line(x-far*b/len,y+far*a/len,x+far*b/len,y-far*a/len,lineKey[i]?.color ?? '#9c492f',lineKey[i]?.dash ?? '');
+    const dx=-b/len, dy=a/len;
+    const horizontal=dx ? [(left-x)/dx,(right-x)/dx] : [-Infinity,Infinity];
+    const vertical=dy ? [(low-y)/dy,(high-y)/dy] : [-Infinity,Infinity];
+    const start=Math.max(Math.min(...horizontal),Math.min(...vertical));
+    const end=Math.min(Math.max(...horizontal),Math.max(...vertical));
+    if(start<=end) boundaries+=line(x+start*dx,y+start*dy,x+end*dx,y+end*dy,lineKey[i]?.color ?? '#9c492f',lineKey[i]?.dash ?? '');
   }
   if(curve){
     const coords=Array.from({length:241},(_,i)=>{
