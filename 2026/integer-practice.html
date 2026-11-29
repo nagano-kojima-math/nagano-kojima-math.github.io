@@ -591,6 +591,14 @@ function render(content) {
   view.innerHTML = content;
 }
 function finishRender() {
+  // Wrap standalone numerals in rendered text without touching existing TeX or HTML attributes.
+  const mathOrNumber = /\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\]|[-−]?[0-9０-９]+(?:[.,][0-9０-９]+)*/g;
+  const textNodes = document.createTreeWalker(view, NodeFilter.SHOW_TEXT);
+  for (let node = textNodes.nextNode(); node; node = textNodes.nextNode()) {
+    const formatted = node.data.replace(mathOrNumber, token => token.startsWith('\\')
+      ? token : m(token.normalize('NFKC').replace('−', '-')));
+    if (formatted !== node.data) node.data = formatted;
+  }
   view.querySelector('h2')?.focus();
   typeset();
 }
