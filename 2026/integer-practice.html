@@ -1,0 +1,684 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>整数の性質の演習（試作）</title>
+<style>
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  margin: 0;
+  padding: 16px;
+  line-height: 1.8;
+  background: #fafafa;
+  font-size: 17px;
+}
+main { max-width: 56rem; min-width: 0; }
+h1 { font-size: 1.6rem; margin-bottom: 8px; }
+a { color: #007aff; }
+h2 { margin-top: 24px; font-size: 1.3rem; }
+button { font: inherit; padding: .2em .55em; }
+details { margin: 8px 0; padding: 8px 12px; background: #fff; border-radius: 8px; }
+summary { color: #007aff; cursor: pointer; }
+summary:hover { background: #f2f2f2; }
+:focus-visible { outline: 2px solid #007aff; outline-offset: 3px; }
+label { display: block; }
+.actions { margin-block: 1em; display: flex; flex-wrap: wrap; gap: .4em; }
+fieldset { margin: 1em 0; min-inline-size: 0; }
+.figure-table { border-collapse: collapse; margin: 1em 0; }
+.figure-table caption { text-align: left; }
+.figure-table th, .figure-table td { border-bottom: 1px solid #bbb; padding: .25em .65em; text-align: center; }
+.order-figure { margin: 1em 0; border-left: 3px solid #aaa; padding-left: .75em; }
+.equation mjx-container[display="true"] { overflow-x: auto; }
+.equation { overflow-x: auto; }
+</style>
+<script>
+window.MathJax = {startup:{typeset:false}, options:{skipHtmlTags:{'[-]':['button']}}, tex:{inlineMath:[['\\(', '\\)']], displayMath:[['\\[', '\\]']]}};
+</script>
+<script id="mathjax" defer src="https://cdn.jsdelivr.net/npm/mathjax@3.2.2/es5/tex-chtml.js"></script>
+</head>
+<body>
+<main><p><a href="https://nagano-kojima-math.github.io/2026/">2026年度の授業補足に戻る</a></p><h1>数学 / 整数の性質（試作）</h1><div id="view"></div></main>
+<script>
+'use strict';
+const phaseNames = ['基本題', '確認問題', 'もう１題', '問い方を変えた１題', 'もう一度確認', 'もう一度確認'];
+const topicNames = ['余り・偶奇', '進法', '最大公約数', '一次不定方程式', '合同式'];
+// Each exercise includes its own hint and two pieces of feedback.
+const problems = [
+  [
+    [
+      "奇数の平方を4で割った余り",
+      "整数 \\(n\\) が奇数のとき, \\(n^2\\) を4で割った余りを求めよ.",
+      "奇数を \\(2k+1\\) と表し, 平方した式を「4の倍数＋余り」の形に直そう.",
+      "整数 \\(k\\) を用いて \\(n=2k+1\\) と表せる. よって \\[n^2=4k^2+4k+1=4(k^2+k)+1.\\] \\(k^2+k\\) は整数で, \\(0\\leqq1<4\\) だから, 余りは \\(1\\).",
+      "奇数の表し方",
+      "奇数は2で割った余りが1なので, 商を \\(k\\) とおくと \\(2k+1\\).",
+      "4の倍数の取り出し方",
+      "\\(4k^2+4k\\) は \\(4(k^2+k)\\) とくくれる."
+    ],
+    [
+      "3で割った余り",
+      "整数 \\(n\\) を3で割ると2余る. \\(n^2\\) を3で割った余りを求めよ.",
+      "商を整数 \\(k\\) とおいて, \\(n\\) を \\(3k+2\\) と表そう.",
+      "\\(n=3k+2\\) より \\[n^2=9k^2+12k+4=3(3k^2+4k+1)+1.\\] 定数項の \\(4\\) も \\(3+1\\) に分けるので, 余りは \\(1\\).",
+      "商と余りによる表し方",
+      "3で割った商が \\(k\\), 余りが2なら \\(n=3k+2\\).",
+      "定数項の扱い",
+      "展開した式の定数項は4. \\(4=3+1\\) と分けてから, 3の倍数をまとめる."
+    ],
+    [
+      "5で割った余り",
+      "整数 \\(n\\) を5で割ると3余る. \\(n^2\\) を5で割った余りを求めよ.",
+      "\\(n=5k+3\\) と表そう. 展開した式の定数項も5で割る.",
+      "\\(n=5k+3\\) より \\[n^2=25k^2+30k+9=5(5k^2+6k+1)+4.\\] \\(0\\leqq4<5\\) だから, 余りは \\(4\\).",
+      "商と余りによる表し方",
+      "5で割った商が \\(k\\), 余りが3なら \\(n=5k+3\\).",
+      "定数項の扱い",
+      "展開した式では \\(9=5+4\\) と分ける."
+    ],
+    [
+      "平方数の余り",
+      "平方数を4で割った余りとして2が現れないことを説明せよ.",
+      "平方する前の整数を偶数と奇数に分けよう.",
+      "偶数 \\(2k\\) の平方は \\(4k^2\\) で, 余りは0. 奇数 \\(2k+1\\) の平方は \\(4(k^2+k)+1\\) で, 余りは1. すべての整数は偶数か奇数なので, 平方数の余りに2は現れない.",
+      "偶数・奇数の場合分け",
+      "平方する前の整数は \\(2k\\), \\(2k+1\\) のどちらかで表せる.",
+      "二つの場合の結論",
+      "余りの候補は偶数のとき0, 奇数のとき1. この二つで全ての場合を尽くす."
+    ]
+  ],
+  [
+    [
+      "5進法から10進法",
+      "5進法の \\({324}_5\\) を10進法で表せ.",
+      "右から順に \\(1,5,25\\) の位として, 各数字に位の重みを掛けよう.",
+      "左から \\(5^2,5^1,5^0\\) の位である. したがって \\[3\\cdot 5^2+2\\cdot5^1+4\\cdot5^0=75+10+4=89.\\]",
+      "各桁の位",
+      "右端の4は \\(5^0\\) の位. 左隣の2は \\(5^1\\), 3は \\(5^2\\) の位である.",
+      "数字と位の重みの組合せ",
+      "3は25が3個, 2は5が2個, 4は1が4個という意味. それぞれを足す."
+    ],
+    [
+      "0を含む4進法",
+      "4進法の \\({203}_4\\) を10進法で表せ.",
+      "中央の0も一つの位を占める. 左端の2の位を確認しよう.",
+      "\\({203}_4\\) の左端の2は \\(4^2\\) の位である. よって \\[2\\cdot 4^2+0\\cdot4^1+3\\cdot4^0=35.\\]",
+      "0を含む位取り",
+      "中央が0でも, 左端の2は \\(4^2=16\\) の位にある.",
+      "位の重みを掛けた和",
+      "左から \\(2\\cdot16\\), \\(0\\cdot4\\), \\(3\\cdot1\\) を足す."
+    ],
+    [
+      "10進法から3進法",
+      "10進法の42を3進法で表せ.",
+      "まず42を3で割り, その商をまた3で割ろう.",
+      "42を3で割り, 商をさらに3で割る. 商が0になるまで繰り返す.\\[\\begin{array}{r|rr} 3&42&\\\\\\hline 3&14&0\\\\\\hline 3&4&2\\\\\\hline 3&1&1\\\\\\hline &0&1 \\end{array}\\]右端の余りを下から読むと 1, 1, 2, 0 だから, 答えは \\({1120}_3\\).",
+      "最初の商と余り",
+      "\\(42=3\\cdot14+0\\) だから, 次に割る数は商の \\(14\\).",
+      "余りを読む順序",
+      "先に出た余りが一の位. 商が0になったら, 余りを最後に出たものから逆順に読む."
+    ],
+    [
+      "未知の桁",
+      "6進法の \\({2a4}_6\\) が10進法で94に等しい. 数字 \\(a\\) を求めよ.",
+      "中央の桁の位の重みを求め, 左右の桁が表す値を94から引こう.",
+      "\\[2\\cdot6^2+a\\cdot6+4=94\\] より \\(6a=94-72-4=18\\). したがって \\(a=3\\). 3は6進法で使える0から5までの数字に含まれる.",
+      "未知の桁の位",
+      "中央の \\(a\\) は \\(6^1\\) の位なので, その桁が表す値は \\(6a\\).",
+      "桁の値の方程式",
+      "両端の桁の値の和は \\(72+4=76\\). 中央の桁の値は \\(94-76\\) に等しい."
+    ],
+    [
+      "10進法への変換を再確認",
+      "4進法の \\({312}_4\\) を10進法で表せ.",
+      "各数字に左から16, 4, 1を掛けよう.",
+      "\\[3\\cdot16+1\\cdot4+2=54.\\] よって \\(54\\).",
+      "各桁の位",
+      "右から1, 4, 16の位である.",
+      "位の重みを掛けた和",
+      "左から \\(48,4,2\\) を足す."
+    ],
+    [
+      "3進法への変換を再確認",
+      "10進法の34を3進法で表せ.",
+      "まず34を3で割り, その商をまた3で割ろう.",
+      "34を3で割り, 商をさらに3で割る. 商が0になるまで繰り返す.\\[\\begin{array}{r|rr} 3&34&\\\\\\hline 3&11&1\\\\\\hline 3&3&2\\\\\\hline 3&1&0\\\\\\hline &0&1 \\end{array}\\]右端の余りを下から読むと 1, 0, 2, 1 だから, 答えは \\({1021}_3\\).",
+      "最初の商と余り",
+      "\\(34=3\\cdot11+1\\) だから, 次に割る数は商の \\(11\\).",
+      "余りを読む順序",
+      "先に出た余りが一の位. 商が0になったら, 余りを最後に出たものから逆順に読む."
+    ]
+  ],
+  [
+    [
+      "互除法の基本",
+      "252と105の最大公約数を互除法で求めよ.",
+      "252を105で割り, 次に105をその余りで割ろう.",
+      "\\[\\begin{aligned}252&=105\\cdot2+42,\\\\105&=42\\cdot2+21,\\\\42&=21\\cdot2+0.\\end{aligned}\\] 余りが0になったときの割る数は21. よって最大公約数は \\(21\\).",
+      "最初の割り算",
+      "大きい252を105で割ると商2, 余り42.",
+      "次の割り算と終了条件",
+      "次に105を42で割る. 余りが0になった行では, 割る数が最大公約数である."
+    ],
+    [
+      "互除法の確認",
+      "187と119の最大公約数を互除法で求めよ.",
+      "187を119で割った余りを出し, 119とその余りの組に移ろう.",
+      "\\[\\begin{aligned}187&=119+68,\\\\119&=68+51,\\\\68&=51+17,\\\\51&=17\\cdot3+0.\\end{aligned}\\] 最後の割る数は17なので, 最大公約数は \\(17\\).",
+      "最初の割り算",
+      "\\(187=119+68\\) なので, 次は119を68で割る.",
+      "次の割り算と終了条件",
+      "\\(119=68+51\\) の次は, 68を51で割る. 余りが0になるまで続ける."
+    ],
+    [
+      "互除法をもう一度",
+      "221と153の最大公約数を互除法で求めよ.",
+      "221を153で割り, 割る数と余りの組に順に移ろう.",
+      "\\[\\begin{aligned}221&=153+68,\\\\153&=68\\cdot2+17,\\\\68&=17\\cdot4+0.\\end{aligned}\\] 最大公約数は最後の割る数 \\(17\\).",
+      "最初の割り算",
+      "\\(221=153+68\\) より, 次は153を68で割る.",
+      "次の割り算と終了条件",
+      "\\(153=68\\cdot2+17\\) から \\(68=17\\cdot4+0\\) へ進む."
+    ],
+    [
+      "最大公約数から候補を絞る",
+      "正の整数 \\(a,b\\) が \\(a=5b+12\\) を満たし, 最大公約数は4である. 12より大きい \\(b\\) の最小値を求めよ.",
+      "\\(a,b\\) の最大公約数を \\(b,12\\) の最大公約数に置き換えよう.",
+      "\\(b\\) と \\(a\\) の公約数は \\(a-5b=12\\) も割り切る. 逆に \\(b\\) と12の公約数は \\(a=5b+12\\) も割り切る. よって \\(b,12\\) の最大公約数は4. \\(b\\) は4の倍数で, 12より大きい最小の候補は16. \\(16,12\\) の最大公約数は実際に4なので, 答えは \\(16\\).",
+      "公約数を保つ置換",
+      "\\(a-5b=12\\) を使い, \\(a,b\\) と \\(b,12\\) の公約数が一致することを示す.",
+      "候補の絞り込み",
+      "\\(b\\) は4の倍数. ただし候補について最大公約数が実際に4かを確かめる."
+    ]
+  ],
+  [
+    [
+      "整数解の有無",
+      "\\(12x+18y=5\\) を満たす整数 \\(x,y\\) は存在するか.",
+      "左辺を, 12と18の最大公約数でくくろう.",
+      "\\(12x+18y=6(2x+3y)\\). \\(x,y\\) が整数なら左辺は6の倍数である. 右辺の5は6の倍数ではないので, 整数解は存在しない.",
+      "左辺の因数分解",
+      "最大公約数は6なので, 左辺は \\(6(2x+3y)\\) と書ける.",
+      "倍数条件からの判断",
+      "整数を代入してできる左辺の値は必ず6の倍数. 右辺の5と一致することはない."
+    ],
+    [
+      "整数解を一組見つける",
+      "\\(14x+21y=49\\) を満たす整数 \\(x,y\\) を一組求めよ.",
+      "7で割り, \\(y=1\\) を代入したときに \\(x\\) が整数になるか調べよう.",
+      "7で割ると \\(2x+3y=7\\). \\(y=1\\) を代入すると \\(2x=4\\) より \\(x=2\\). 実際に \\(14\\cdot2+21\\cdot1=49\\) なので, \\((x,y)=(2,1)\\) は一組の解である.",
+      "係数を小さくする",
+      "両辺が7で割り切れるので, \\(2x+3y=7\\) に直せる.",
+      "候補を代入する",
+      "\\(y=1\\) なら \\(7-3y=4\\) は2の倍数. したがって \\(x\\) を整数にできる."
+    ],
+    [
+      "整数解をもう一組見つける",
+      "\\(15x+25y=55\\) を満たす整数 \\(x,y\\) を一組求めよ.",
+      "5で割り, \\(11-5y\\) が3の倍数になる \\(y\\) を探そう.",
+      "5で割ると \\(3x+5y=11\\). \\(y=0\\) では右辺の11は3の倍数でない. \\(y=1\\) なら \\(3x=6\\) より \\(x=2\\). 実際に \\(15\\cdot2+25=55\\) なので, 一組の解は \\((2,1)\\).",
+      "係数を小さくする",
+      "まず両辺を共通因数5で割り, \\(3x+5y=11\\) とする.",
+      "候補を代入する",
+      "\\(y=0\\) では \\(11-5y=11\\), \\(y=1\\) では6. 3で割り切れる方を使う."
+    ],
+    [
+      "すべての整数解",
+      "\\(14x+21y=35\\) を満たす整数 \\(x,y\\) をすべて求めよ.",
+      "7で割り, 一組の解を見つける. 元の式とその一組が満たす式を引き算しよう.",
+      "\\(2x+3y=5\\) に \\(y=1\\) を代入すると \\(x=1\\). \\(2\\cdot1+3\\cdot1=5\\) を引いて \\(2(x-1)=-3(y-1)\\) を得る. 2と3は互いに素なので \\(x-1\\) は3の倍数. \\(x-1=3k\\) とおくと \\(y-1=-2k\\). よって \\[x=1+3k,\\qquad y=1-2k.\\] ここで, \\(k\\) は任意の整数である. どの整数 \\(k\\) についても代入すれば元の式を満たす.",
+      "一組の解の探し方",
+      "\\(2x+3y=5\\) に \\(y=1\\) を代入すると \\(2x=2\\).",
+      "一組から全解への移行",
+      "２つの式を引いて \\(2(x-1)=-3(y-1)\\) とする. 互いに素であることから \\(x-1=3k\\) と表せる."
+    ],
+    [
+      "整数解の有無を再確認",
+      "\\(18x+24y=7\\) を満たす整数 \\(x,y\\) は存在するか.",
+      "左辺を6でくくろう.",
+      "\\(18x+24y=6(3x+4y)\\) は6の倍数である. 右辺の7は6の倍数ではないので整数解は存在しない.",
+      "共通因数",
+      "18と24の最大公約数は6.",
+      "倍数条件",
+      "左辺は6の倍数で, 右辺は6の倍数ではない."
+    ]
+  ],
+  [
+    [
+      "合同式の意味",
+      "\\(38\\equiv17\\pmod{7}\\) は成り立つか. 理由も述べよ.",
+      "\\(38-17\\) が7の倍数かを調べよう.",
+      "\\(38-17=21=7\\cdot3\\) だから, \\(38\\equiv17\\pmod{7}\\) が成り立つ. 一般に, \\(a\\equiv b\\pmod{m}\\) は \\(a-b\\) が \\(m\\) の倍数であることを表す. これは, \\(a,b\\) を \\(m\\) で割った余りが等しいことと同じである.",
+      "合同式の意味",
+      "「\\(a\\) と \\(b\\) が \\(m\\) を法として合同」とは, \\(a-b\\) が \\(m\\) の倍数であること.",
+      "差を使った判定",
+      "2つの数をそれぞれ割る代わりに, 差 \\(38-17\\) が7で割り切れるかを調べる."
+    ],
+    [
+      "和と積の余り",
+      "\\(37+48\\) と \\(37\\cdot48\\) をそれぞれ11で割った余りを求めよ.",
+      "\\(37,48\\) をそれぞれ11で割った余りに置き換えよう.",
+      "\\(37\\equiv4,\\ 48\\equiv4\\pmod{11}\\) である. 同じ法の合同式は, 対応する辺どうしの和・積をとっても成り立つ. よって \\[37+48\\equiv4+4=8\\pmod{11},\\qquad 37\\cdot48\\equiv4\\cdot4=16\\equiv5\\pmod{11}.\\] 求める余りは順に \\(8,5\\). なお, 合同式の両辺は一般には同じ数で割れない. 例えば \\(2\\cdot1\\equiv2\\cdot4\\pmod{6}\\) だが, \\(1\\) と \\(4\\) は6を法として合同ではない.",
+      "各数の置き換え",
+      "\\(37=11\\cdot3+4,\\ 48=11\\cdot4+4\\) なので, どちらも4に置き換えられる.",
+      "和・積の合同式",
+      "積の方は \\(4\\cdot4=16\\). 16をさらに11で割って余りに直す."
+    ],
+    [
+      "負の数への置き換え",
+      "\\(19^2\\) を10で割った余りを, \\(-1\\) を用いて求めよ.",
+      "\\(19-(-1)\\) が10の倍数であることに着目しよう.",
+      "\\(19-(-1)=20\\) だから, \\(19\\equiv-1\\pmod{10}\\). 両辺を2乗して \\(19^2\\equiv(-1)^2=1\\pmod{10}\\) となる. よって, 余りは \\(1\\). \\(-1\\) は10で割った余りではないが, 計算の途中で \\(19\\) の代わりに使える.",
+      "負の数との合同",
+      "\\(19\\) と \\(-1\\) の差は20. この差が10の倍数なので, 両者は10を法として合同である.",
+      "合同式の両辺の累乗",
+      "\\(19\\equiv-1\\pmod{10}\\) の両辺を2乗する. 符号にも注意して \\((-1)^2\\) を計算する."
+    ],
+    [
+      "累乗の余りの繰り返し",
+      "\\(2^{2026}\\) を7で割った余りを求めよ.",
+      "\\(2^3\\equiv1\\pmod{7}\\) を使えるように, 2026を3で割ろう.",
+      "\\(2^3=8\\equiv1\\pmod{7}\\) であり, \\(2026=3\\cdot675+1\\) である. したがって \\[2^{2026}=(2^3)^{675}\\cdot2\\equiv1^{675}\\cdot2=2\\pmod{7}.\\] よって余りは \\(2\\).",
+      "1と合同になる累乗",
+      "\\(2^3=8\\) は7で割ると1余る. そこで指数を3の倍数と残りに分ける.",
+      "指数の分け方",
+      "\\(2026=3\\cdot675+1\\) なので, \\((2^3)^{675}\\) と残った \\(2^1\\) の積に直す."
+    ]
+  ]
+];
+const advancedProblems = [
+  [
+    "不等式・平方数",
+    "正の整数 \\(n\\) で \\(n^2+2n+5\\) が平方数になるものをすべて求めよ. ",
+    "式を \\( (n+1)^2+4 \\) の形に直し, 次の平方数 \\( (n+2)^2 \\) と比べよう. ",
+    [
+      "左の平方数との差は \\((n^2+2n+5)-(n+1)^2=4\\). 右の平方数から引くと \\((n+2)^2-(n^2+2n+5)=2n-1\\) で, \\(n\\geqq1\\) より正である.",
+      "\\[(n+1)^2\\lt n^2+2n+5\\lt (n+2)^2\\]",
+      "２つは連続した正の整数の平方だから, その間に平方数はない. 該当する \\(n\\) は存在しない. "
+    ]
+  ],
+  [
+    "不等式・整数解の候補",
+    "正の整数 \\(x,y\\) が \\(x\\leqq y\\) を満たすとき, \\(\\dfrac1x+\\dfrac1y=\\dfrac16\\) の整数解をすべて求めよ. ",
+    "\\(\\dfrac1y\\leqq\\dfrac1x\\) を使って \\(x\\) の上限を求めよう. ",
+    [
+      [
+        "小さい分母の範囲を決める",
+        "\\(y\\) は正なので \\(\\dfrac1y>0\\). したがって \\(\\dfrac1x<\\dfrac16\\) で, \\(x>6\\) と分かる. 一方, \\(x\\leqq y\\) だから \\(\\dfrac1y\\leqq\\dfrac1x\\). ２つの分数を足しても \\(\\dfrac2x\\) を超えないので, \\(\\dfrac16\\leqq\\dfrac2x\\), つまり \\(x\\leqq12\\). よって \\(7\\leqq x\\leqq12\\). "
+      ],
+      [
+        "積の形にして約数を使う",
+        "両辺に \\(6xy\\) を掛けると \\(xy-6x-6y=0\\). ここで両辺に \\(36\\) を加えると, 左辺は \\((x-6)(y-6)\\) に因数分解できる. \\[xy-6x-6y+36=36\\quad\\Longrightarrow\\quad(x-6)(y-6)=36.\\]"
+      ],
+      [
+        "約数から解をすべて求める",
+        "\\(1\\leqq x-6\\leqq6\\) で, \\(x-6\\) は \\(36\\) の約数. 候補は \\(1,2,3,4,6\\) で, \\(5\\) は \\(36\\) を割り切らない. \\(y=6+\\dfrac{36}{x-6}\\) に順に代入すると, \\(y\\) は \\(42,24,18,15,12\\) となる. どの組も \\(x\\leqq y\\) を満たし, 積の式から元の式に戻せる. "
+      ],
+      [
+        "答え",
+        "\\[(x,y)=(7,42),\\ (8,24),\\ (9,18),\\ (10,15),\\ (12,12)\\]"
+      ]
+    ]
+  ],
+  [
+    "余り・素数",
+    "素数 \\(p\\) で \\(p+2\\) と \\(p+4\\) も素数となるものをすべて求めよ. ",
+    "\\(p\\) を3で割った商を \\(k\\) とすると, \\(p=3k,\\ 3k+1,\\ 3k+2\\) のいずれかになる. それぞれに2と4を足してみよう.",
+    [
+      "\\(p\\) を3で割った商を \\(k\\), 余りを \\(r\\) とする. \\(p=3k+r\\) で, \\(r\\) は \\(0,1,2\\) のいずれかである. \\(p+2,p+4\\) も「3の倍数＋0から2までの数」の形に直すと, 右の数が余りになる.",
+      [
+        "pの余りが0の場合",
+        "\\(p=3k\\). \\(p+2=3k+2\\), \\(p+4=3(k+1)+1\\) だから, 余りは順に \\(0,2,1\\)."
+      ],
+      [
+        "pの余りが1の場合",
+        "\\(p=3k+1\\). \\(p+2=3(k+1)\\), \\(p+4=3(k+1)+2\\) だから, 余りは順に \\(1,0,2\\)."
+      ],
+      [
+        "pの余りが2の場合",
+        "\\(p=3k+2\\). \\(p+2=3(k+1)+1\\), \\(p+4=3(k+2)\\) だから, 余りは順に \\(2,1,0\\)."
+      ],
+      "どの場合も, 3で割った余りが0になる数が1つある. 3の倍数で素数なのは3だけなので, この数は3でなければならない. 素数 \\(p\\) は \\(p\\geqq2\\) だから, \\(p+2\\geqq4\\) と \\(p+4\\geqq6\\). よって3になれるのは \\(p\\) だけであり, \\(p=3\\).",
+      "\\(3,5,7\\) はすべて素数なので条件を満たす. "
+    ]
+  ],
+  [
+    "進法・平方数",
+    "整数 \\(n\\) が \\(6\\leqq n\\leqq24\\) を満たす. \\({23}_n+{32}_n\\) が平方数となる \\(n\\) をすべて求めよ. ",
+    "位の重みで展開し, 平方数が 5 の倍数なら 25 の倍数になることを使おう. ",
+    [
+      "和は \\((2n+3)+(3n+2)=5(n+1)\\). ",
+      "これが平方数なら, その平方根も 5 の倍数. よって \\(5(n+1)\\) は 25 の倍数で, \\(n+1\\) は 5 の倍数.",
+      "\\(7\\leqq n+1\\leqq25\\) から \\(n=9,14,19,24\\). 和は順に \\(50,75,100,125\\) で, 平方数は \\(100=10^2\\) だけ. 答えは \\(n=19\\). "
+    ]
+  ],
+  [
+    "最大公約数・最小公倍数",
+    "最大公約数が 7, 最小公倍数が 273, 和が 112 である正の整数の組 \\((a,b)\\ (a\\leqq b)\\) を求めよ. ",
+    "両方を 7 で割ると互いに素になる. ",
+    [
+      "\\(a=7x, b=7y\\) とおくと \\(x,y\\) は互いに素なので, 最小公倍数は \\(7xy\\). ",
+      "\\(x+y=16,\\ xy=39\\) が必要. 39 の正の因数の組 \\((1,39),(3,13)\\) のうち和が 16 なのは \\((3,13)\\). ",
+      "3 と 13 は互いに素で, 元の組 \\((21,91)\\) が条件を満たす. "
+    ]
+  ],
+  [
+    "一次不定方程式・範囲",
+    "非負整数 \\(x,y\\) で \\(7x+11y=205,\\ x>y\\) を満たす組をすべて求めよ. ",
+    "整数解を一組見つけ, 全ての解を整数 \\(k\\) で表してから範囲を求めよう. ",
+    [
+      "\\(205=11\\cdot18+7\\) なので, \\((x,y)=(1,18)\\) が一組の解である. この式を元の式から引くと \\(7(x-1)=-11(y-18)\\). 7と11は互いに素なので, \\(x-1=11k\\) とおける. よって \\(x=1+11k,\\ y=18-7k\\)（\\(k\\) は任意の整数）. 逆に, この式を代入すれば全ての整数 \\(k\\) で元の方程式を満たす.",
+      "\\(x\\geqq0\\) から \\(k\\geqq0\\), \\(y\\geqq0\\) から \\(k\\leqq2\\). また \\(x>y\\) から \\(18k>17\\) なので \\(k\\geqq1\\). ",
+      "共通範囲の整数は \\(k=1,2\\). 答えは \\((12,11),(23,4)\\). "
+    ]
+  ],
+  [
+    "合同式・下2桁",
+    "\\(7^{2026}\\) の下2桁を求めよ.",
+    "下2桁は100で割った余り. \\(7^2\\) を求め, さらに2乗してみよう.",
+    [
+      "\\(7^2=49\\) なので, \\(7^4=49^2=2401\\equiv1\\pmod{100}\\).",
+      "\\(2026=4\\cdot506+2\\) より, \\[7^{2026}=(7^4)^{506}\\cdot 7^2\\equiv1^{506}\\cdot49=49\\pmod{100}.\\]",
+      "したがって, 下2桁は \\(49\\) である."
+    ]
+  ]
+];
+
+const advancedByTopic = [
+  [[2,'余りで場合分けして, どの数が3の倍数になるかを考える. ']],
+  [[3,'各桁の数字に位の重みを掛けて, 底を含む式を作る. ']],
+  [[4,'最大公約数で割り, 互いに素な２数に直す. ']],
+  [[5,'一組の整数解から全ての解を表し, 問題の条件で絞る. ']],
+  [[6,'累乗の余りの繰り返しを, 下2桁を求める問題に使う. ']]
+];
+const advancedLabel = index => '発展題 '+(index+1)+' / '+advancedProblems[index][0];
+
+const view = document.querySelector('#view');
+const diagnostics = [
+  '奇数の平方を4で割った余りを調べる方法が思いつく？',
+  '進法の表記を10進法に直す方法が思いつく？',
+  '互除法で最大公約数を求める手順が思いつく？',
+  '一次不定方程式に整数解があるかを調べる方法が思いつく？',
+  '2つの整数が同じ余りをもつことを合同式で表し, 累乗の余りを求める方法が思いつく？'
+];
+const placeTables = [
+  [['25','5','1'],['3','2','4']],
+  [['16','4','1'],['2','0','3']],
+  null,
+  [['36','6','1'],['2','a','4']],
+  [['16','4','1'],['3','1','2']],
+  null
+];
+function illustration(topic,phase) {
+  if(topic!==1 || phase===2 || phase===5) return '';
+  const [weights,digits]=placeTables[phase];
+  const row=cells=>cells.map(cell=>'<td>\\('+cell+'\\)</td>').join('');
+  return '<table class="figure-table"><caption>位の重みと数字</caption><tbody>'+
+    '<tr><th scope="row">位の重み</th>'+row(weights)+'</tr>'+
+    '<tr><th scope="row">数字</th>'+row(digits)+'</tr></tbody></table>';
+}
+function advancedIllustration(index) {
+  if(index!==0) return '';
+  return '<figure class="order-figure"><div>\\((n+1)^2\\; < \\;n^2+2n+5\\; < \\;(n+2)^2\\)</div>'+
+    '<figcaption>両端は連続する整数の平方.</figcaption></figure>';
+}
+function typeset() {
+  window.MathJax?.typesetPromise?.([view]).catch(console.error);
+}
+document.querySelector('#mathjax').addEventListener('load', typeset);
+let queue = [];
+function followUp(topic,phase,outcome) {
+  if(phase===3) return null;
+  if(topic===4) return phase+1;
+  if(phase===4) return outcome==='solved' ? (topic===3?1:2) : null;
+  if(phase===5) return outcome==='solved' ? 3 : null;
+  if(phase===0) {
+    if(topic===3) return ['solved','helped'].includes(outcome)?1:4;
+    return outcome==='solved' ? (topic===1?2:3) : 1;
+  }
+  if(phase===1) {
+    if(topic===1) return outcome==='solved'?2:4;
+    return outcome==='solved' ? 3 : 2;
+  }
+  if(topic===1 && outcome!=='solved') return 5;
+  return outcome==='solved' ? 3 : null;
+}
+// A checkpoint returns a prompt, a correct answer, two distractors, and feedback.
+const m = tex => '\\(' + tex + '\\)';
+const checkpointPlan = [
+  [['remainderForm','squareRemainder'],['remainderForm','squareRemainder'],['remainderForm','squareRemainder'],['parityCases','squareRemainder']],
+  [['place','toDecimal'],['place','toDecimal'],['firstBaseDivision','fromDecimal'],['unknownPlace','unknownDigit'],['place','toDecimal'],['firstBaseDivision','fromDecimal']],
+  [['firstDivision','nextDivision'],['firstDivision','nextDivision'],['firstDivision','nextDivision'],['reduceGcd','gcdCandidate']],
+  [['commonFactor','existence'],['reduceEquation','findSolution'],['reduceEquation','findSolution'],['findSolution','allSolutions'],['commonFactor','existence']],
+  [['congruenceMeaning','congruenceDifference'],['congruenceRemainder','congruenceProduct'],['congruenceNegative','congruenceSquare'],['congruenceCycle','congruencePower']]
+];
+function buildCheckpoint(key,v) {
+  const b=[4,5,7,8][v], r=[3,2,4,3][v], a=v+2;
+  switch(key) {
+    case 'congruenceMeaning':
+      return [m('x\\equiv '+r+'\\pmod{'+b+'}')+' の意味は？',m('x-'+r)+' が '+b+' の倍数',m('x-'+b)+' が '+r+' の倍数',m('x='+r),'合同かどうかは, 2つの数の差が法で割り切れるかで判定する.'];
+    case 'congruenceDifference':
+      return [m((3*b+r)+'\\equiv '+r+'\\pmod{'+b+'}')+' が成り立つ理由は？', (3*b)+' は '+b+' の倍数',(3*b+r)+' は '+b+' の倍数',r+' は '+b+' の倍数','2つの数の差は '+(3*b)+' で, '+b+' の倍数である.'];
+    case 'congruenceRemainder':
+      return [(3*b+r)+' を '+b+' で割った余りは？',String(r),String(r+1),String(3*b),m((3*b+r)+'=3\\cdot'+b+'+'+r)+' より, 余りは '+r+'.'];
+    case 'congruenceProduct': {
+      const rem=(2*r)%b;
+      return [m('x\\equiv2,\\ y\\equiv'+r+'\\pmod{'+b+'}')+' のとき, '+m('xy')+' を '+b+' で割った余りは？',String(rem),String((rem+1)%b),String((rem+2)%b),m('xy\\equiv2\\cdot'+r+'\\equiv'+rem+'\\pmod{'+b+'}')+' である.'];
+    }
+    case 'congruenceNegative':
+      return [m((2*b-1)+'\\equiv c\\pmod{'+b+'}')+' を満たす負の整数 '+m('c')+' はどれ？',m('-1'),m('-2'),m('-3'),m((2*b-1)+'-(-1)='+2*b)+' は '+b+' の倍数である.'];
+    case 'congruenceSquare':
+      return [m('x\\equiv-1\\pmod{'+b+'}')+' のとき, '+m('x^2')+' を '+b+' で割った余りは？','1','0',String(b-1),m('x^2\\equiv(-1)^2=1\\pmod{'+b+'}')+' である.'];
+    case 'congruenceCycle':
+      return [m('2^3\\equiv1\\pmod{7}')+' を使って '+m('2^{'+(3*a+2)+'}')+' を計算する. 指数をどう分ける？',m('3\\cdot'+a+'+2'),m('3\\cdot'+a+'+1'),m('3\\cdot'+(a+1)),'指数を3で割った商は '+a+', 余りは2.'];
+    case 'congruencePower': {
+      const exponent=3*a+v%3, rem=2**(v%3);
+      return [m('2^3\\equiv1\\pmod{7}')+' を使って '+m('2^{'+exponent+'}')+' を7で割った余りを求めると？',String(rem),String((rem+1)%7),String((rem+2)%7),
+        m(exponent+'=3\\cdot'+a+'+'+(v%3))+' なので, 残った '+m('2^{'+(v%3)+'}='+rem)+' が余り.'];
+    }
+    case 'remainderForm':
+      return [b+'で割って '+r+' 余る整数を, 商 '+m('q')+' を用いて表すと？',m(b+'q+'+r),m(r+'q+'+b),m(b+'q-'+r),'除法の式は「割る数 × 商 ＋ 余り」.'];
+    case 'squareRemainder':
+      return [m('n='+b+'q+'+r)+' のとき, '+m('n^2')+' を '+b+' で割った余りは？',String(r*r%b),String((r*r+1)%b),String((r*r+2)%b),m(b+'q')+' を含む項はどれも '+b+' の倍数なので, 定数項 '+m(String(r*r))+' を '+b+' で割った余りを求める.'];
+    case 'parityCases':
+      return ['平方数の余りを調べる. 平方する前の整数の表し方で, 全ての場合を尽くす組は？',m('2q,\\ 2q+1'),'正の奇数だけ',m('4q,\\ 4q+1'), '全ての整数を偶数と奇数に分ける. '+m('q')+' は任意の整数.'];
+    case 'place':
+      return [b+'進法の３桁の数で, 左端の桁の位の重みは？',String(b*b),String(b),String(b*b*b),'右端から '+m('1,'+b+','+b+'^2')+' の順になる.'];
+    case 'toDecimal':
+      return [m('{'+a+'01}_{'+b+'}')+' を10進法で表すと？',String(a*b*b+1),String(a*b+1),String(a*b*b+b),'中央が0でも, 左端の数字の位は '+m(b+'^2')+' のまま.'];
+    case 'firstBaseDivision': {
+      const n=2*b*b+1;
+      return [n+' を '+b+' 進法で表す. 最初に '+b+' で割った商と余りは？',
+        m('('+2*b+',1)'),m('('+2*b+',0)'),m('(2,1)'),m(n+'='+b+'\\cdot'+2*b+'+1')+' なので, 次は商の '+2*b+' を '+b+' で割る.'];
+    }
+    case 'fromDecimal':
+      return [(2*b*b+1)+' を '+b+' で繰り返し割ると, 余りが上から順に1, 0, 2と出た. '+b+' 進法で表すと？',
+        m('{201}_{'+b+'}'),m('{210}_{'+b+'}'),m('{102}_{'+b+'}'),'先に出た余りが一の位. 余りを下から読むので, 数字は順に2, 0, 1.'];
+    case 'unknownPlace':
+      return [m('{1a2}_{'+b+'}')+' の中央の桁が表す値は？',m(b+'a'),m(b*b+'a'),m('a'),'中央は右から２番目なので, '+b+' の位.'];
+    case 'unknownDigit': {
+      const digit=v+1, n=b*b+b*digit+2;
+      return [m('{1a2}_{'+b+'}')+' を10進法で表すと '+n+' になる. '+m('a')+' は？',String(digit),String(digit-1),String(digit+1),m(b+'a='+n+'-'+b+'^2-2')+' を解く.'];
+    }
+    case 'firstDivision': {
+      const small=10+v, large=3*small+a;
+      return [large+' と '+small+' の最大公約数を互除法で求める. 最初の余りは？',String(a),String(a+1),String(small),m(large+'='+small+'\\cdot3+'+a)+' となる.'];
+    }
+    case 'nextDivision': {
+      const small=10+v, large=3*small+a;
+      return [m(large+'='+small+'\\cdot3+'+a)+' の次に使う数の組は？',m('('+small+','+a+')'),m('('+large+','+a+')'),m('('+small+','+(a+1)+')'),'割る数と余りの組へ移る. 商の3は次の組に入らない.'];
+    }
+    case 'reduceGcd':
+      return [m('x='+b+'y+'+r)+' のとき, '+m('x,y')+' の最大公約数はどの組の最大公約数と等しい？',m('(y,'+r+')'),m('(y,'+b+')'),m('('+b+','+r+')'),m('x-'+b+'y='+r)+' なので, '+m('x,y')+' と '+m('y,'+r)+' の公約数は同じ.'];
+    case 'gcdCandidate':
+      return [m('x=2y+'+(6*a))+' で最大公約数が '+a+' なら, '+m('y')+' について必ずいえることは？',a+'の倍数','6の倍数',a+'より小さい','最大公約数は必ず '+m('y')+' を割り切る. 候補を出したあとは最大公約数も確かめる.'];
+    case 'commonFactor':
+      return [m(2*b+'x+'+3*b+'y')+' を最大公約数でくくると？',m(b+'(2x+3y)'),m(b+'(3x+2y)'),m(b+'(x+y)'),'係数 '+2*b+' と '+3*b+' の最大公約数は '+b+'.'];
+    case 'existence':
+      return [m(2*b+'x+'+3*b+'y='+(b+1))+' に整数解はある？','存在しない','存在する','係数からは判断できない','左辺は '+b+' の倍数だが, 右辺の '+(b+1)+' は割り切れない.'];
+    case 'reduceEquation':
+      return [m(2*b+'x+'+3*b+'y='+b*(2*a+3))+' の両辺を '+b+' で割ると？',m('2x+3y='+(2*a+3)),m('2x+3y='+b*(2*a+3)),m('3x+2y='+(2*a+3)),'左辺の各項と右辺をすべて '+b+' で割る.'];
+    case 'findSolution':
+      return [m('2x+3y='+(2*a+3))+' に '+m('y=1')+' を代入すると, '+m('x')+' は？',String(a),String(a+1),String(2*a),m('2x='+(2*a+3)+'-3='+2*a)+' を2で割る.'];
+    case 'allSolutions':
+      return [m('2x+3y='+(2*a+3))+' の一組の解は '+m('('+a+',1)')+'. 左辺を変えない '+m('(x,y)')+' の増分は？',m('(3,-2)'),m('(2,-3)'),m('(3,2)'),m('2\\cdot3+3\\cdot(-2)=0')+' なので, この増分を整数倍して一組の解に加えられる.'];
+  }
+}
+function nextCheckpointVariant(key) {
+  const previous = checkpointVariants.get(key) ?? -1;
+  const fresh = [0,1,2,3].filter(v=>v!==previous);
+  const variant = fresh[Math.floor(Math.random()*fresh.length)];
+  checkpointVariants.set(key,variant);
+  return variant;
+}
+function checkStep(topic, key, onPass, reason='', finalCheck=false) {
+  const [prompt,correct,...rest]=buildCheckpoint(key,nextCheckpointVariant(key));
+  const [wrongA,wrongB,explanation]=rest;
+  const options=[correct,wrongA,wrongB];
+  const offset=Math.floor(Math.random()*options.length);
+  const onAnswer=answer=>{
+    const passed=answer===correct;
+    screen(passed?'確認できた':'考え方を確認しよう',
+      '<p>'+(passed?'正解. ':'正しい答えは '+correct+'. ')+explanation+'</p>',
+      passed ? [[finalCheck?'関連する発展題を見る':'次の問題へ',onPass]] :
+        [['別の数値で確かめる',()=>checkStep(topic,key,onPass,'',finalCheck)],['ここで区切る',()=>showPracticeEnd(topic)]]);
+  };
+  screen(finalCheck?'発展題に進む前の確認':'つまずいたところの確認',
+    (reason?'<details><summary>考え方を見る</summary><p>'+reason+'</p></details>':'')+'<p>'+prompt+'</p>',
+    [...options.slice(offset),...options.slice(0,offset)].map(answer=>[answer,()=>onAnswer(answer)])
+      .concat([['次の項目へ',next]]));
+}
+const checkpointVariants = new Map();
+
+function advancePractice(topic,phase,outcome) {
+  const nextPhase=followUp(topic,phase,outcome);
+  const [firstKey,methodKey]=checkpointPlan[topic][phase];
+  const exercise=problems[topic][phase];
+
+  if(phase===3 && ['solved','helped'].includes(outcome)) {
+    checkStep(topic,methodKey,()=>showPracticeEnd(topic,true),'',true);
+    return;
+  }
+  if(outcome==='solved' && nextPhase!==null) {
+    question(topic,nextPhase);
+    return;
+  }
+
+  const first=outcome==='first';
+  const reason=first?exercise[5]:outcome==='method'?exercise[7]:'';
+  const afterCheck=()=> {
+    if(phase===3) checkStep(topic,methodKey,()=>showPracticeEnd(topic,true),'',true);
+    else if(nextPhase!==null) question(topic,nextPhase);
+    else showPracticeEnd(topic);
+  };
+  checkStep(topic,first?firstKey:methodKey,afterCheck,reason);
+}
+function showPracticeEnd(topic,ready=false) {
+  const [index,connection]=advancedByTopic[topic][0];
+  const actions=ready
+    ? [[advancedLabel(index)+'へ',()=>showAdvanced(index,()=>showPracticeEnd(topic,true))]]
+    : [['もう一度練習する',()=>question(topic,0)]];
+  screen(topicNames[topic]+(ready?'からつながる発展題':'の練習結果'),
+    ready?'<p>'+connection+'</p>':'<p>発展題に進む前に, この項目をもう一度練習できます. </p>',
+    [...actions,['次の項目へ',next],['項目選択に戻る',menu]]);
+}
+function render(content) {
+  window.MathJax?.typesetClear?.([view]);
+  view.innerHTML = content;
+}
+function finishRender() {
+  view.querySelector('h2')?.focus();
+  typeset();
+}
+function addButton(container, label, action) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.textContent = label;
+  button.onclick = action;
+  container.append(button);
+}
+function screen(heading, content, actions) {
+  render('<section class="panel"><h2 tabindex="-1"></h2>' + content + '<div class="actions"></div></section>');
+  view.querySelector('h2').textContent = heading;
+  const controls = view.querySelector('.actions');
+  for (const [label, action] of actions) addButton(controls, label, action);
+  finishRender();
+}
+function menu() {
+  queue = [];
+  const labels = topicNames.map((topic, i) => '<label><input type="checkbox" value="'+i+'" checked>'+topic+'</label>').join('');
+  const choices = topicNames.map((topic,i) => '<li><button type="button" data-topic="'+i+'">'+topic+'</button></li>').join('');
+  const advancedChoices = advancedProblems.map((_,i) => '<li><button type="button" data-advanced="'+i+'">'+advancedLabel(i)+'</button></li>').join('');
+  render('<section class="panel"><h2 tabindex="-1">診断から始める</h2><p>範囲を選び, 解き方が思いつくかを○×でチェックします. </p>'+
+    labels+'<div class="actions"><button id="start">チェックを始める</button></div>'+
+    '<details><summary>発展題から始める</summary><ul>'+advancedChoices+'</ul></details>'+
+    '<details><summary>項目を選んで１題解く</summary><ul>'+choices+'</ul></details></section>');
+  const checks = [...view.querySelectorAll('input[type="checkbox"]')];
+  const start = view.querySelector('#start');
+  for (const input of checks) input.onchange = () => { start.disabled = !checks.some(c => c.checked); };
+  start.onclick = () => diagnose(checks.filter(c => c.checked).map(c => Number(c.value)), 0, []);
+  for (const button of view.querySelectorAll('[data-advanced]')) button.onclick = () => showAdvanced(Number(button.dataset.advanced));
+  for (const button of view.querySelectorAll('[data-topic]')) button.onclick = () => question(Number(button.dataset.topic),0);
+}
+function diagnose(selected, position, answers) {
+  if (position === selected.length) {
+    queue = [...selected].sort((a,b) => Number(answers[a])-Number(answers[b]));
+    next();
+    return;
+  }
+  const index = selected[position];
+  const record = answer => {
+    answers[index] = answer;
+    diagnose(selected, position+1, answers);
+  };
+  screen(diagnostics[index], '<p>'+topicNames[index]+' ・ '+(position+1)+' / '+selected.length+'</p>', [
+    ['○ 思いつく', () => record(true)],
+    ['× 思いつかない', () => record(false)],
+    ['戻る', () => position ? diagnose(selected, position-1, answers) : menu()]
+  ]);
+}
+function next() {
+  const topic = queue.shift();
+  if (topic!==undefined) question(topic,0);
+  else menu();
+}
+function showAdvanced(index,onReturn) {
+  const [title,prompt,hint,steps] = advancedProblems[index];
+  screen('発展題 '+(index+1)+' / '+title, '<p>'+prompt+'</p>'+
+    '<details><summary>最初の一手を見る</summary><p>'+hint+'</p></details>'+
+    '<details><summary>答えと解説</summary>'+advancedIllustration(index)+
+    '<h3>途中式・判断の流れ</h3>'+steps.map(step=>Array.isArray(step)
+      ? '<section><h4>'+step[0]+'</h4><div class="equation">'+step[1]+'</div></section>'
+      : '<div class="equation">'+step+'</div>').join('')+'</details>',
+    onReturn ? [['練習結果に戻る',onReturn],['次の項目へ',next]] :
+      [['発展題を選び直す',()=>{menu();view.querySelector('details').open=true;}]]);
+}
+function question(topic, phase) {
+  const [title,prompt,hint,answer,first,,method] = problems[topic][phase];
+  const choices=[['solved','ヒントなしで解き, 答えが合った'],['helped','ヒントを見て答えまで出せた'],
+    ['first',first+'でつまずいた'],['method',method+'でつまずいた'],['calculation','途中の計算で止まった'],['unsure','どこで止まったか分からない']];
+  const options=choices.map(([value,label])=>'<label><input type="radio" name="outcome" value="'+value+'"> '+label+'</label>').join('');
+  render('<article><h2 tabindex="-1">'+phaseNames[phase]+' / '+title+'</h2><p>'+prompt+'</p>'+
+    '<details><summary>最初の一手を見る</summary><p>'+hint+'</p></details>'+
+    '<details id="solution"><summary>答えと解説</summary><div class="solution">'+illustration(topic,phase)+
+    '<h3>解答</h3><div class="equation">'+answer+'</div></div></details>'+
+    '<fieldset class="assessment" hidden><legend>答えを見る前にどこまでできた？ 詰まったら, 最初に止まったところを選ぼう</legend>'+
+    options+'<div class="actions"><button id="advance" disabled>チェックして次へ</button></div></fieldset>'+
+    '<p><button id="finish">ここで終わる</button></p></article>');
+  const assessment = view.querySelector('.assessment');
+  const advance = view.querySelector('#advance');
+  const solution = view.querySelector('#solution');
+  solution.ontoggle = () => { if (solution.open) assessment.hidden = false; };
+  view.querySelector('#finish').onclick = menu;
+  assessment.onchange = () => { advance.disabled = !assessment.querySelector('input:checked'); };
+  advance.onclick = () => {
+    const selected = assessment.querySelector('input:checked');
+    if (selected) advancePractice(topic, phase, selected.value);
+  };
+  finishRender();
+}
+
+menu();
+</script>
+</body>
+</html>
