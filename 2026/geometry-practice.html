@@ -31,6 +31,9 @@ label { display: block; }
 fieldset { margin: 1em 0; min-inline-size: 0; }
 .diagram { margin: 1em 0; max-width: 32rem; }
 .diagram svg { display: block; width: 100%; height: auto; }
+.diagram-plot { position: relative; container-type: inline-size; }
+.diagram-coordinate { position: absolute; transform: translateY(-77%); white-space: nowrap; font-size: clamp(10px, 3.05cqw, 17px); line-height: 1.15; background: rgba(255,255,255,.94); pointer-events: none; }
+.diagram-coordinate.end { transform: translate(-100%, -77%); }
 .diagram-key { padding: .3em .65em; background: #fff; }
 .diagram-key-row { display: flex; align-items: center; gap: .55em; }
 .diagram-swatch { flex: 0 0 2em; border-top: 3px solid #324b79; }
@@ -134,13 +137,15 @@ function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=nu
     }
   }
   const seen=new Map();
-  for(const [x,y,name] of points){
+  let coordinateLabels='';
+  for(const [x,y,name,tex] of points){
     if(!name) continue;
     const key=x.toFixed(6)+','+y.toFixed(6);
     const previous=seen.get(key);
-    seen.set(key,{x,y,name:previous?previous.name+'＝'+name:name});
+    seen.set(key,{x,y,name:previous?previous.name+'＝'+name:name,
+      tex:previous?(previous.tex??'\\mathrm{'+previous.name+'}')+'='+(tex??'\\mathrm{'+name+'}'):tex});
   }
-  for(const {x,y,name} of seen.values()){
+  for(const {x,y,name,tex} of seen.values()){
     const px=X(x),py=Y(y);
     const choices=[[9,-9,'start'],[-9,-9,'end'],[9,20,'start'],[-9,20,'end'],
       [9,38,'start'],[-9,38,'end'],[24,5,'start'],[-24,5,'end']];
@@ -151,7 +156,11 @@ function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=nu
       return l>=4&&r<=width-4&&t>=2&&b<=height-2&&!labels.some(([ll,tt,rr,bb])=>l<rr&&r>ll&&t<bb&&b>tt);
     })||choices[0];
     labels.push(boxFor(choice));
-    marks+='<circle cx="'+px+'" cy="'+py+'" r="3.7" fill="#1b2624"/>'+label(px+choice[0],py+choice[1],name,'text-anchor="'+choice[2]+'"');
+    const [dx,dy,align]=choice;
+    const lx=px+dx, ly=py+dy;
+    marks+='<circle cx="'+px+'" cy="'+py+'" r="3.7" fill="#1b2624"/>';
+    if(tex) coordinateLabels+='<span class="diagram-coordinate '+align+'" style="left:'+(100*lx/width)+'%;top:'+(100*ly/height)+'%">'+inline(tex)+'</span>';
+    else marks+=label(lx,ly,name,'text-anchor="'+align+'"');
   }
   const legend=caption||[lines.length?'赤茶色は問題に出てくる直線.':'',shade?'淡い緑色は求める領域.':'',shade==='outside'?'破線の円周は含まない.':''].filter(Boolean).join(' ');
   const key=lineKey.map(({dash,text,equation})=>
@@ -159,8 +168,8 @@ function plot({points=[], lines=[], segments=[], circle=null, shade='', curve=nu
     '<span>'+text+'　'+inline(equation)+'</span></div>'
   ).join('');
   return '<figure class="diagram">'+(key?'<div class="diagram-key">'+key+'</div>':'')+
-    '<svg viewBox="0 0 '+width+' '+height+'" overflow="hidden" role="img" aria-label="問題の座標図" style="font: 17px Georgia, serif; fill: #222; paint-order: stroke; stroke: white; stroke-width: 2.5px; stroke-linejoin: round"><rect width="100%" height="100%" fill="white"/>'+
-    fill+grid+boundaries+marks+'</svg>'+(legend?'<figcaption>'+legend+'</figcaption>':'')+'</figure>';
+    '<div class="diagram-plot"><svg viewBox="0 0 '+width+' '+height+'" overflow="hidden" role="img" aria-label="問題の座標図" style="font: 17px Georgia, serif; fill: #222; paint-order: stroke; stroke: white; stroke-width: 2.5px; stroke-linejoin: round"><rect width="100%" height="100%" fill="white"/>'+
+    fill+grid+boundaries+marks+'</svg>'+coordinateLabels+'</div>'+(legend?'<figcaption>'+legend+'</figcaption>':'')+'</figure>';
 }
 function circleDiagram(a,b,r,verticals=[],shade=''){
   return plot({points:[[a,b,'C'],...verticals.map((x,i)=>[x,b,verticals.length>1?'H'+(i+1):'H'])],
@@ -179,7 +188,7 @@ const perpendicularKey = (given,answer) => [
   {color:'#9c492f',dash:'7 5',text:'与えられた直線',equation:given},
   {color:'#324b79',dash:'',text:'求める直線',equation:answer}
 ];
-const coordinatePoint = (x,y,name) => [x,y,name+'('+x+', '+y+')'];
+const coordinatePoint = (x,y,name) => [x,y,name+'('+x+', '+y+')','\\mathrm{'+name+'}('+x+', '+y+')'];
 const units = ['点と直線','円','軌跡と領域'];
 const items = [
 [0,'mid','中点と内分点','２点の座標と内分比が与えられたら, 内分点の座標をどう求めるか思いつく？',(k,previous)=>{
