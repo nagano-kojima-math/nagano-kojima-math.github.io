@@ -32,39 +32,7 @@ fieldset { margin: 1em 0; min-inline-size: 0; }
 .diagram svg { display: block; width: 100%; height: auto; }
 .equation { overflow-x: auto; }
 </style>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-  const renderStep = showStepPractice;
-  showStepPractice = function (state) {
-    const [prompt, choices, , correct] = state.step;
-    renderStep({...state, step:[prompt, choices, '', correct]});
-  };
-  const renderHome = home;
-  home = function () {
-    renderHome();
-    const resumeButton = document.querySelector('#resume');
-    if (!resumeButton) return;
-    const reset = document.createElement('button');
-    reset.type = 'button';
-    reset.textContent = '保存した進捗をリセット';
-    reset.addEventListener('click', () => {
-      if (!window.confirm('このブラウザに保存した演習の進捗を消しますか？')) return;
-      try {
-        localStorage.removeItem(storageKey);
-      } catch {
-        window.alert('進捗を消せませんでした. ');
-        return;
-      }
-      home();
-      document.querySelector('#start')?.focus();
-    });
-    resumeButton.after(document.createTextNode(' '), reset);
-  };
-  home();
-});
-</script>
-<nav aria-label="授業補足"><a href="./">2026年度の授業補足に戻る</a></nav>
-<main><h1>数学Ⅱ / 図形と方程式</h1><div id="view"></div></main>
+<main><p><a href="https://nagano-kojima-math.github.io/2026/">2026年度の授業補足に戻る</a></p><h1>数学Ⅱ / 図形と方程式</h1><div id="view"></div></main>
 <script>
 
 const pick = values => values[Math.floor(Math.random() * values.length)];
@@ -188,11 +156,14 @@ const units = ['点と直線','円','軌跡と領域'];
 const items = [
 [0,'mid','中点と内分点','２点の座標と内分比が与えられたら, 内分点の座標をどう求めるか思いつく？',(k,previous)=>{
 const ratios=[[1,1],[1,2],[2,1],[2,3],[3,2]];
-const [m,den]=pick(ratios.filter(([u,v])=>u+':'+v!==previous));
+const [m,den]=pick(ratios.filter(([u,v])=>u+':'+v!==previous && (!k || u!==v)));
 const a=n(), dx=pick([2,3,4]), dy=pick([1,2,3]);
 const bx=a+dx*(m+den), by=dy*(m+den);
 const px=a+dx*m, py=dy*m;
 const diagram=plot({points:[[a,0,'A'],[bx,by,'B'],[px,py,'P']],segments:[[a,0,bx,by]]});
+if(k) return ['A('+a+', 0), P('+px+', '+py+'), B('+bx+', '+by+') がこの順で同じ線分上にある. P が線分 AB を内分する比を求めよ. ',
+  m+'：'+den,'同じ傾きの線分上なので, 長さの比は横方向の座標差の比に等しい. ',
+  [(px-a)+'：'+(bx-px),m+'：'+den],diagram];
 const explanation=[
   ['内分点の公式を使う',
     '線分 '+inline('\\mathrm{AB}')+' を '+inline('m:n')+' に内分するとは, '+inline('\\mathrm{AP}:\\mathrm{PB}=m:n')+' となること. '+
@@ -222,6 +193,14 @@ return ['点 ('+a+', '+b+') を通り, 直線 y = '+m+'x に垂直な直線の�
 const [u,v,w]=pick([[3,4,5],[4,3,5],[5,12,13],[12,5,13],[8,15,17]].filter(([x,y])=>-x/y!==previous));
 const a=n(), b=n(), t=k?2*n():n();
 const c=u*a+v*b+w*t, lhs=u+'x + '+v+'y';
+if(k){
+  const center=u*a+v*b;
+  return ['点 '+inline('\\mathrm{P}('+a+','+b+')')+' と直線 '+inline(u+'x+'+v+'y=k')+' の距離が '+inline(String(t))+' となる '+inline('k')+' をすべて求めよ. ',
+    inline('k='+ (center-w*t))+' または '+inline('k='+(center+w*t)), '距離の公式に代入する. 絶対値を外すときは正と負の２通りを考える. ',
+    [display(frac('|'+center+'-k|',w)+'='+t),display('|'+center+'-k|='+w*t)],
+    plot({points:[[a,b,'P']],lines:[[u,v,center-w*t],[u,v,center+w*t]]})];
+}
+
 return ['点 ('+a+', '+b+') と直線 '+lhs+' = '+c+' の距離を求めよ. ',String(t),
   '右辺を左辺に移して ax + by + c = 0 の形にする. 点の座標を代入した値の絶対値は '+w*t+'. √('+u+'² + '+v+'²) = '+w+' で割る. ',
   [lhs+' − '+c+' = 0','d = |'+u+' × '+a+' + '+v+' × '+b+' − '+c+'|／√('+u+'² + '+v+'²)','d = '+w*t+'／'+w+' = '+t],
@@ -233,6 +212,9 @@ return ['点 ('+a+', '+b+') と直線 '+lhs+' = '+c+' の距離を求めよ. ',S
 [1,'center','円の中心と半径','展開された円の方程式を見て, 中心と半径の求め方が思いつく？',k=>{
 const a=n(), b=n(), r=n();
 const eq=shift('x',a)+' + '+shift('y',b)+' = '+r*r;
+if(k) return ['中心が '+inline('\\mathrm{C}('+a+','+b+')')+' で, 点 '+inline('\\mathrm{P}('+(a+r)+','+b+')')+' を通る円の方程式を求めよ. ',eq,
+  '中心から通過点までの距離が半径になる. 今回は２点の高さが等しいので, 横方向の座標差が半径になる. ',
+  [display('\\mathrm{CP}=|'+(a+r)+'-'+a+'|='+r),eq],circleDiagram(a,b,r)];
 return ['円 x² + y² − '+2*a+'x − '+2*b+'y'+(a*a+b*b===r*r?'':sum('',a*a+b*b-r*r))+' = 0 の中心と半径を求めよ. ','中心 ('+a+', '+b+'), 半径 '+r,'x と y の項をそれぞれ平方完成すると '+eq+'.右辺は半径の２乗. ', ['x² − '+2*a+'x = '+shift('x',a)+' − '+a*a,'y² − '+2*b+'y = '+shift('y',b)+' − '+b*b,eq+' ⇒ r = √'+r*r+' = '+r], circleDiagram(a,b,r)];
 }],
 [1,'tangent','円と直線','円と直線の共有点の個数を調べる方法が思いつく？',k=>{
@@ -505,7 +487,7 @@ function freshExercise(run, entry) {
   for(let i=0;i<12;i++){
     let candidate;
     if(entry.source){
-      candidate=basicEntry(entry.source,true,entry.variant,entry.alternate);
+      candidate={...basicEntry(entry.source,true,entry.variant,entry.alternate),priorityRule:entry.priorityRule};
     }else{
       const raw=entry.rule ? advanced[entry.rule.index][2]() : fusionProblems[entry.number](i+2);
       candidate={...entry,problem:formatProblem(raw),reviewing:true};
@@ -527,7 +509,7 @@ function advancedEntry(rule, direct=false) {
   return {id:'advanced-'+rule.index, rule, direct, problem:formatProblem(advanced[rule.index][2]())};
 }
 function recoveryEntry(run, entry, outcome, scope) {
-  if(run.recovered.has(entry.id)) return null;
+  if(run.recovered.has(entry.id) || entry.transfer) return null;
   run.recovered.add(entry.id);
   const guide=guideFor(entry);
   const focus={outcome, from:entry.id, label:outcome==='first'?guide[1]:outcome==='method'?guide[2]:null};
@@ -575,6 +557,7 @@ function resume(saved){
   if(saved.screen==='exercise') showExercise(saved.payload);
   if(saved.screen==='step') showStepPractice(saved.payload);
   if(saved.screen==='results') showResults();
+  if(saved.screen==='retry-choice') showRetryChoice(saved.payload);
 }
 function home(){
   window.MathJax.typesetClear?.([view]);
@@ -586,8 +569,15 @@ function home(){
     '<details><summary>発展題から始める</summary><ul>'+advancedChoices+'</ul></details>'+
     '<details><summary>項目を選んで１題解く</summary><ul>'+topicChoices+'</ul></details></section>';
   const saved=readProgress();
-  if(saved && ['question','exercise','step','results'].includes(saved.screen)){
-    view.insertAdjacentHTML('afterbegin','<p><button id="resume">前回の続きから再開</button></p>');
+  if(saved && ['question','exercise','step','results','retry-choice'].includes(saved.screen)){
+    view.insertAdjacentHTML('afterbegin','<p><button id="resume">前回の続きから再開</button> <button id="reset-progress">保存した進捗をリセット</button></p>');
+    view.querySelector('#reset-progress').onclick=()=>{
+      if(!window.confirm('このブラウザに保存した進捗を消しますか？')) return;
+      try{localStorage.removeItem(storageKey);}
+      catch{window.alert('進捗を消せませんでした. ');return;}
+      home();
+      view.querySelector('#start').focus();
+    };
     view.querySelector('#resume').onclick=()=>resume(saved);
   }
   const checks=[...view.querySelectorAll('input[type="checkbox"]')];
@@ -657,6 +647,7 @@ const retryHints = {
 };
 function exerciseHint(entry) {
   const focus=entry.focus;
+  if(entry.transferHint) return entry.transferHint;
   if(focus?.hint) return focus.hint;
   const firstHint=entry.problem[5]?.firstHint;
   if(firstHint && (!focus || focus.from!==entry.id || focus.outcome==='first')) return firstHint;
@@ -710,7 +701,7 @@ function progressSummary(run) {
 function continuationOptions(run) {
   const pending=run.scope.filter(item=>!run.solved.has(item[1]));
   const paths=run.rules.filter(rule=>!run.used.has('advanced-'+rule.index)).map(rule=>({
-    title:advanced[rule.index][1],
+    index:rule.index, title:advanced[rule.index][1],
     needs:pending.filter(item=>rule.needs.includes(item[1]))
   })).filter(path=>path.needs.length);
   return {pending,paths};
@@ -729,12 +720,21 @@ function showResults(){
   const {pending,paths}=continuationOptions(practice);
   const completed=practice.continueFusion && practice.fusion===fusionProblems.length;
   const choices=pending.map(item=>'<li><button type="button" data-topic="'+item[1]+'">'+item[2]+'を１題解く</button></li>').join('');
-  const requirements=paths.map(path=>'<li><strong>'+path.title+'</strong>までに確認する項目　'+path.needs.map(item=>item[2]).join(' / ')+'</li>').join('');
+  const requirements=paths.map(path=>'<li><strong>'+path.title+'</strong>まであと'+path.needs.length+'項目　'+path.needs.map(item=>item[2]).join(' / ')+
+    ' <button type="button" data-prerequisite="'+path.index+'">'+(path.needs.length===1?'必要な１題を解く':path.needs[0][2]+'を確認する')+'</button>'+'</li>').join('');
   view.innerHTML='<section class="panel"><h2 tabindex="-1">'+(completed?'チャレンジ完了':'今回の結果')+
     '</h2><p>答え合わせまで終えた問題は '+practice.count+' 問です. </p>'+progressSummary(practice)+
     (choices?'<h3>続けて練習する</h3><ul>'+choices+'</ul>':'')+
     (requirements?'<h3>発展題に進むには</h3><ul>'+requirements+'</ul>':'')+
     '<p id="continuation-note" role="status"></p><button id="restart">範囲選択に戻る</button></section>';
+  for(const button of view.querySelectorAll('[data-prerequisite]')){
+    button.onclick=()=>{
+      const path=paths.find(option=>option.index===Number(button.dataset.prerequisite));
+      const entry=continueTopic(practice,path.needs[0]);
+      if(entry) showExercise({...entry,priorityRule:path.index});
+      else view.querySelector('#continuation-note').textContent='この項目の別の問題を用意できませんでした. ';
+    };
+  }
   for(const button of view.querySelectorAll('[data-topic]')){
     button.onclick=()=>{
       const item=pending.find(candidate=>candidate[1]===button.dataset.topic);
@@ -782,6 +782,7 @@ const alternativeMethods = {
     '半径と中心の横座標を '+inline('a')+' とすると, 交点の横座標の方程式は '+inline('(1+k^2)x^2-2ax=0')+'. ２解の差は '+inline(frac('2a','1+k^2'))+' で, 弦の長さはそれを '+inline('\\sqrt{1+k^2}')+' 倍したもの. 条件は '+inline(frac('2a','\\sqrt{1+k^2}')+'\\geqq'+frac('8a',5))+'. 整理すると '+inline('16k^2\\leqq9')+' となる. ']
 };
 function exerciseHeading(entry, run) {
+  if(entry.transfer) return '問い方を変えた１題';
   if(entry.rule) return entry.verifiedPractice ? '発展題の確認問題' : entry.reviewing ? '発展題の解き直し' : '発展題';
   if(entry.verifiedPractice) return '確認問題';
   if(entry.reviewing) return '復習・解き直し';
@@ -822,17 +823,47 @@ function stepFor(entry,outcome){
 }
 function showStepPractice(state){
   const {step,retry,selected}=state;
-  const [prompt,choices,reason,correct=0]=step;
+  const [prompt,choices,,correct=0]=step;
   const revealed=Number.isInteger(selected);
   saveProgress('step',state);
   view.innerHTML='<section class="panel"><h2 tabindex="-1">一手だけ確認</h2><p>'+prompt+'</p>'+
-    (revealed?'<p role="status">'+(selected===correct?'正解. ':'答えは '+choices[correct]+'. ')+reason+'</p><button id="retry-full">新しい確認問題へ</button>':
+    (revealed?'<p role="status">'+(selected===correct?'正解. ':'答えは '+choices[correct]+'. ')+'</p><button id="retry-full">新しい確認問題へ</button>':
       '<div class="actions">'+choices.map((choice,i)=>'<button type="button" data-choice="'+i+'">'+choice+'</button>').join('')+'</div>')+'</section>';
   for(const button of view.querySelectorAll('[data-choice]')){
     button.onclick=()=>showStepPractice({...state,selected:Number(button.dataset.choice)});
   }
   if(revealed) view.querySelector('#retry-full').onclick=()=>showExercise(retry);
   typeset(view);
+  view.querySelector('h2').focus();
+}
+const transferHints={
+  mid:'２つの区間の横方向の座標差を比べよう. ',
+  dist:'距離の公式には絶対値がある. 定数が中心の代入値より大きい場合と小さい場合を考えよう. ',
+  center:'中心から通過点までの距離を求めると, 円の半径が分かる. ',
+  perp:'もとの直線が縦向きなら, 垂直な直線はどちら向きになるか考えよう. ',
+  tangent:'接するとき, 円の中心から直線までの距離と半径は等しい. ',
+  locus:'２点を結ぶ線分の中点を通る垂直二等分線を考えよう. ',
+  region:'左辺を中心からの距離の２乗として読もう. 境界を含むかも確認しよう. '
+};
+function transferExercise(run,entry){
+  if(!entry.source || !entry.verifiedPractice || entry.alternate || !transferHints[entry.id]) return null;
+  const seed=basicEntry(entry.source,false,entry.variant,true);
+  const next=run.tried.get(entry.id)?.has(seed.problem[0]) ? freshExercise(run,seed) : seed;
+  return next && {...next,verifiedPractice:false,reviewing:false,transfer:true,transferHint:transferHints[entry.id],priorityRule:entry.priorityRule};
+}
+function nextAfterAssessment(entry){
+  const rule=practice.rules.find(rule=>rule.index===entry.priorityRule);
+  if(rule && !practice.used.has('advanced-'+rule.index) && rule.needs.every(id=>practice.solved.has(id))) return advancedEntry(rule);
+  return entry.priorityRule===undefined ? nextEntry(practice) : null;
+}
+function showRetryChoice(entry){
+  saveProgress('retry-choice',entry);
+  const retry=freshExercise(practice,entry);
+  view.innerHTML='<section class="panel"><h2 tabindex="-1">この項目を続けますか？</h2>'+
+    (retry?'<button id="retry-once">同じ考え方でもう１題</button> ':'<p>この項目の別の問題を用意できませんでした. </p>')+
+    '<button id="skip-retry">次へ進む</button></section>';
+  if(retry) view.querySelector('#retry-once').onclick=()=>showExercise({...retry,extraRetry:true});
+  view.querySelector('#skip-retry').onclick=()=>showExercise(nextAfterAssessment(entry));
   view.querySelector('h2').focus();
 }
 function showExercise(entry){
@@ -849,7 +880,7 @@ function showExercise(entry){
   const [,first,method]=guideFor(entry);
   const hint=exerciseHint(entry);
   const alternate=problem[5]?.alternate
-    ? ['代入',problem[5].alternateHint,problem[5].alternate] : alternativeMethods[entry.id];
+    ? ['代入',problem[5].alternateHint,problem[5].alternate] : entry.transfer ? null : alternativeMethods[entry.id];
   const optionalSolution=alternate
     ? '<details class="optional-solution"><summary>参考として別解を見る</summary><p><strong>'+alternate[0]+'</strong></p><div class="equation">'+alternate[2]+'</div></details>'
     : '';
@@ -883,12 +914,17 @@ function showExercise(entry){
         next={...practice.retry,reviewing:true};
         practice.retry=null;
       }
+      if(!next) next=transferExercise(practice,entry);
     }else{
       practice.solved.delete(entry.id);
+      if(entry.verifiedPractice && !entry.extraRetry && !entry.transfer){
+        showRetryChoice(entry);
+        return;
+      }
       const step=stepFor(entry,outcome);
       if(step && !practice.recovered.has(entry.id) && !practice.retry){
         const fresh=freshExercise(practice,entry);
-        const retry=fresh && {...fresh,focus:{outcome:outcome==='discriminant'?'method':outcome,from:entry.id,label:outcome==='discriminant'?'判別式の符号と共有点の個数の対応':outcome==='first'?first:method,hint:outcome==='discriminant'?'直線の式を円に代入し, ２次方程式の判別式の符号と実数解の個数を対応させよう. ':null}};
+        const retry=fresh && {...fresh,priorityRule:entry.priorityRule,focus:{outcome:outcome==='discriminant'?'method':outcome,from:entry.id,label:outcome==='discriminant'?'判別式の符号と共有点の個数の対応':outcome==='first'?first:method,hint:outcome==='discriminant'?'直線の式を円に代入し, ２次方程式の判別式の符号と実数解の個数を対応させよう. ':null}};
         if(retry){
           practice.recovered.add(entry.id);
           const [prompt,choices,reason,correct=0]=step;
@@ -904,7 +940,7 @@ function showExercise(entry){
         if(entry.fusion) practice.continueFusion=false;
       }
     }
-    showExercise(next || nextEntry(practice));
+    showExercise(next || nextAfterAssessment(entry));
   };
   typeset(view);
   view.querySelector('h2').focus();
