@@ -305,10 +305,13 @@ function formatProblem([prompt,answer,approach,steps,diagram,worked]) {
     .replaceAll('<','\\lt ').replaceAll('>','\\gt ').replaceAll('⇒','\\quad\\Longrightarrow\\quad ').replaceAll('：',':');
   const fragments = /[A-Za-z0-9(√|−±][A-Za-z0-9()²√|−±+×／＝=≤≥<>＜＞⇒：, ]*/g;
   function prose(value) {
-    return value.replace(/\.(?=\S)/g,'. ').replace(fragments, match => {
-      const formula = match.trimEnd().replace(/,$/,'');
-      return inline(convert(formula)) + match.slice(formula.length);
-    });
+    return value.split(/(\\\([\s\S]*?\\\)|\\\[[\s\S]*?\\\])/g).map((part, index) => {
+      if(index % 2) return part;
+      return part.replace(/\.(?=\S)/g,'. ').replace(fragments, match => {
+        const formula = match.trimEnd().replace(/,$/,'');
+        return inline(convert(formula)) + match.slice(formula.length);
+      });
+    }).join('');
   }
   function line(value) {
     return /^[A-Za-z0-9(√|−±][A-Za-z0-9()²√|−±+×／＝=≤≥<>＜＞⇒：, ]*$/.test(value)
